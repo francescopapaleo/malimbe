@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { getSettings } from "../background/settings.js";
 
-// Thunderbird shows its own prompt for these: the first for readable emails, the others for the assistant.
-const DISPLAY = { permissions: ["messagesModify"] };
+// Thunderbird shows its own prompt for these, when the assistant is turned on.
 const NEEDED = { permissions: ["nativeMessaging", "sensitiveDataUpload"] };
 const $ = (id) => document.getElementById(id);
 
@@ -20,29 +19,23 @@ async function showStatus() {
 
 async function load() {
   const settings = await getSettings();
-  for (const [id, permissions] of [["reading", DISPLAY], ["assistant", NEEDED]]) {
-    if (settings[id] && !(await messenger.permissions.contains(permissions))) {
-      settings[id] = false; // the permission was taken back in the add-ons manager
-      await messenger.storage.local.set({ [id]: false });
-    }
+  if (settings.assistant && !(await messenger.permissions.contains(NEEDED))) {
+    settings.assistant = false; // the permission was taken back in the add-ons manager
+    await messenger.storage.local.set({ assistant: false });
   }
   for (const id of ["mentions", "moveMenu", "reading", "assistant"]) $(id).checked = settings[id];
   for (const input of document.querySelectorAll("input[name=field]")) input.checked = input.value === settings.field;
   showStatus();
 }
 
-for (const id of ["mentions", "moveMenu"]) {
+for (const id of ["mentions", "moveMenu", "reading"]) {
   $(id).addEventListener("change", () => messenger.storage.local.set({ [id]: $(id).checked }));
 }
 for (const input of document.querySelectorAll("input[name=field]")) {
   input.addEventListener("change", () => messenger.storage.local.set({ field: input.value }));
 }
 
-$("reading").addEventListener("change", async () => {
-  if ($("reading").checked && !(await messenger.permissions.request(DISPLAY))) $("reading").checked = false;
-  await messenger.storage.local.set({ reading: $("reading").checked });
-  if (!$("reading").checked) await messenger.permissions.remove(DISPLAY);
-});
+$("accounts").addEventListener("click", () => messenger.tabs.create({ url: "/accounts/accounts.html" }));
 
 $("assistant").addEventListener("change", async () => {
   if ($("assistant").checked) {

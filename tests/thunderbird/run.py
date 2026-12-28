@@ -171,8 +171,10 @@ class Person:
 
     def page_click(self, selector):
         find = f"const el = document.querySelector({json.dumps(selector)});"
-        x, y = self.page_until(selector, find + """if (!el || el.disabled) return null; el.scrollIntoView({ block: "nearest" });
-          const b = el.getBoundingClientRect(); return b.width ? [b.x + b.width / 2, b.y + b.height / 2] : null;""")
+        x, y = self.page_until(selector, find + """if (!el || el.disabled) return null;
+          const b = el.getBoundingClientRect(); if (!b.width) return null;
+          if (b.top >= 0 && b.bottom <= content.innerHeight) return [b.x + b.width / 2, b.y + b.height / 2];
+          el.scrollIntoView({ block: "center" }); return null;""")  # scrolled: look again, once it has settled
         left, top = self.tb.js("""const b = document.getElementById("tabmail").selectedTab.browser.getBoundingClientRect();
           return [b.x, b.y];""")
         self.tb.click_at(left + x, top + y)
@@ -264,20 +266,62 @@ def mention_someone_by_typing(me):
     me.close_draft()
 
 
-def readable_emails_after_the_permission(me):
+def readable_emails_and_turning_them_off(me):
     font = ABOUT + """const doc = tabmail.currentAboutMessage?.getMessagePaneBrowser()?.contentDocument;
-      const text = doc?.getElementById("text"); return text && doc.defaultView.getComputedStyle(text).fontSize;"""
+      const text = doc?.getElementById("text"); return !!text && doc.defaultView.getComputedStyle(text).fontSize === args[0];"""
     me.open_folder("Inbox")
     me.click_message("html")
-    equal(me.tb.until("the email", font), "31px", "before")
+    me.tb.until("one font size, by default", font, "14px")
     me.open_tab("Malimbe Settings")
-    me.page_click("#reading")
-    me.allow()
-    me.page_until("the box to be ticked", "return document.getElementById('reading').checked;")
+    equal(me.page_until("the settings", "return document.getElementById('mentions').checked && [document.getElementById('reading').checked];"),
+          [True], "ticked by default")
+    # The open email changes at once, without opening it again.
+    for what, size in (("the email's own font size", "31px"), ("one font size again", "14px")):
+        me.open_tab("Malimbe Settings")
+        me.page_click("#reading")
+        me.tb.js("document.getElementById('tabmail').switchToTab(0);")
+        me.tb.until(what, font, size)
     me.open_folder("Inbox")
     me.click_message("fair")
     me.click_message("html")
-    me.tb.until("one font size", font.replace("return text &&", "return text && '14px' ==="))
+    me.tb.until("one font size in an email opened later", font, "14px")
+
+
+def connect_calendars_and_contacts(me):
+    shown = "return document.getElementById('address').value;"
+    me.open_tab("Malimbe Settings")
+    me.page_click("#accounts")
+    me.open_tab("Calendars and Contacts")
+    me.page_click("input[value=infomaniak]")
+    equal(me.page_until("the address", shown), "https://sync.infomaniak.com", "Infomaniak")
+    equal(me.page("return document.getElementById('email-line').hidden;"), True, "no email for Infomaniak")
+    me.page_click("[data-copy=address]")
+    me.page_until("Copied", "return document.getElementById('copied').textContent === 'Copied.';")
+    equal(me.tb.js("return navigator.clipboard.readText();"), "https://sync.infomaniak.com", "the clipboard")
+
+    me.page_click("input[value=ionos]")
+    me.page_until("IONOS", "return document.getElementById('address').value === 'https://dav.mailbusiness.ionos.com';")
+    equal(me.page("return document.getElementById('email').value;"), "me@example.com", "the username")
+    me.page("""const c = document.getElementById("country"); c.value = "https://dav.mailbusiness.ionos.fr";
+      c.dispatchEvent(new content.Event("change"));""")
+    equal(me.page(shown), "https://dav.mailbusiness.ionos.fr", "IONOS France")
+
+    for space, tab in (("calendar", "calendar"), ("addressbook", "addressBookTab")):
+        me.open_tab("Calendars and Contacts")
+        me.page_click(f"[data-space={space}]")
+        me.tb.until(space, "return document.getElementById('tabmail').selectedTab.mode.name === args[0];", tab)
+        # The page names these buttons: they must exist under those names.
+        if space == "calendar":
+            me.tb.until("Add Calendar…", "return document.getElementById('newCalendarSidebarButton')?.textContent.trim() === 'Add Calendar…';")
+    me.tb.until("the address book", """const doc = document.getElementById("tabmail").selectedTab.browser?.contentDocument;
+      const button = doc?.getElementById("booksPaneCreateBook");
+      if (button?.title !== "Add address book") return false;
+      button.click();
+      return true;""")
+    me.tb.until("Add remote Address Book", """const texts = (root) => [...root.querySelectorAll("*")].flatMap((x) =>
+        [x.checkVisibility() ? x.textContent.trim() : "", ...(x.shadowRoot ? texts(x.shadowRoot) : [])]);
+      return texts(document).some((t) => t === "Add remote Address Book");""")
+    me.tb.press("Escape")
 
 
 def assistant_needs_consent(me):
@@ -347,7 +391,7 @@ def theme_applies(me):
 
 
 TESTS = [move_conversation_from_the_menu_and_undo, move_to_a_recent_folder, mention_someone_by_typing,
-         readable_emails_after_the_permission, assistant_needs_consent, draft_opens_and_is_not_sent,
+         readable_emails_and_turning_them_off, connect_calendars_and_contacts, assistant_needs_consent, draft_opens_and_is_not_sent,
          proposal_moves_only_what_is_ticked, assistant_can_be_turned_off, theme_applies]
 
 

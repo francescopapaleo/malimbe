@@ -13,8 +13,8 @@
   "browser_action": { "default_title": "Malimbe", "default_icon": "images/icon.svg" },
   "options_ui": { "page": "settings/settings.html", "open_in_tab": true },
   "permissions": [
-    "accountsFolders", "accountsRead", "addressBooks", "compose", "compose.save", "menus", "messagesMove",
-    "messagesRead", "notifications", "storage"
+    "accountsFolders", "accountsRead", "addressBooks", "compose", "compose.save", "menus", "messagesModify",
+    "messagesMove", "messagesRead", "notifications", "storage"
   ],
-  "optional_permissions": ["messagesModify", "nativeMessaging", "sensitiveDataUpload"]
+  "optional_permissions": ["nativeMessaging", "sensitiveDataUpload"]
 }

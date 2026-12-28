@@ -1,0 +1,16 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+:root { color-scheme: light dark; }
+body { font: 14px/1.45 system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 24px; }
+h1 { font-size: 20px; margin: 0 0 8px; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+section { padding: 16px 0; border-top: 1px solid color-mix(in srgb, CanvasText 15%, Canvas); }
+#providers { display: flex; gap: 24px; font-weight: 600; }
+dl { display: grid; grid-template-columns: 90px 1fr; gap: 10px 12px; margin: 0; }
+dt { font-weight: 600; }
+dd { margin: 0; }
+dd p { margin: 4px 0 0; }
+dd > p:first-child { margin: 0; }
+#address { width: 290px; }
+ol { margin: 0 0 12px; padding-left: 22px; }
+.note { color: color-mix(in srgb, CanvasText 70%, Canvas); }
+.note:empty { display: none; }
