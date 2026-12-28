@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Malimbe installer (macOS and Linux). Run it again to update.
 #
-#   ./install.sh                    install Malimbe: the add-on and the local helper
+#   ./install.sh                    install Malimbe: the add-on, its theme and the local helper
 #   ./install.sh --with EXTRA...    also install these extras (e.g. --with send-later languagetool)
-#   ./install.sh --no-assistant     only the add-on: no helper, nothing that works with Claude Code
+#   ./install.sh --no-assistant     only the add-on and theme: no helper, nothing that works with Claude Code
 #   ./install.sh --list             list the extras
 #
 # Options: --docking                    also install the docking add-on, if this copy includes the chat
@@ -56,6 +56,7 @@ ADDON_LIST=""   # one "id|source|name" line per Thunderbird add-on to install
 say "Malimbe"
 built="$("$KIT_ROOT/scripts/build.sh")"
 ADDON_LIST="main@malimbe|$(printf '%s\n' "$built" | grep '/malimbe-[0-9]')|Malimbe
+theme@malimbe|$(printf '%s\n' "$built" | grep '/malimbe-theme-')|Malimbe Theme
 "
 if [ "$DOCKING" = 1 ]; then
   dock="$(printf '%s\n' "$built" | grep '/malimbe-docking-' || true)"
@@ -164,6 +165,7 @@ if [ -n "$NEW_ADDONS" ]; then
 Start Thunderbird. It asks you to confirm each add-on it finds for the first time
 (${NEW_ADDONS#, }). If you miss the prompt, turn them on in Tools → Add-ons and Themes.
 EOF
+  case "$NEW_ADDONS" in *"Malimbe Theme"*) echo "To use the Malimbe theme, enable it there under Themes." ;; esac
 fi
 # The add-ons site can raise an add-on's limit without a new file; Thunderbird learns it when it checks for updates.
 if [ -n "$TOO_OLD" ]; then

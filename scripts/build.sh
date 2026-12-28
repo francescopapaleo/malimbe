@@ -32,4 +32,7 @@ if [ -d "$ROOT/chat" ] && [ -z "${NO_CHAT:-}" ]; then
   cp "$ROOT/LICENSE" "$tmp/dock/"
   pack malimbe-docking "$tmp/dock"
 fi
+cp -R "$ROOT/theme" "$tmp/theme"
+cp "$ROOT/LICENSE" "$tmp/theme/"
+pack malimbe-theme "$tmp/theme"
 pack malimbe "$tmp/main"

@@ -58,6 +58,7 @@ remove_addon() { # ID NAME
 if [ "$ONLY_EXTRAS" = 0 ]; then
   say "Removing Malimbe"
   remove_addon main@malimbe Malimbe
+  remove_addon theme@malimbe "Malimbe Theme"
   remove_addon dock@malimbe "Malimbe Docking"
   # Only the files the installer and the helper create, one by one.
   for f in bridge.py chat_host.py mail_tools.py tbmail.py tbdraft.py tbmove.py claude-path; do

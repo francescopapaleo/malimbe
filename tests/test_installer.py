@@ -30,7 +30,7 @@ def install(tmp, version, limit):
     kit, profile, bin_dir = (os.path.join(tmp, d) for d in ("kit", "profile", "bin"))
     for d in (profile, bin_dir, kit):
         os.makedirs(d)
-    for name in ("addon", "extras", "scripts"):
+    for name in ("addon", "extras", "scripts", "theme"):
         shutil.copytree(os.path.join(ROOT, name), os.path.join(kit, name))
     for name in ("install.sh", "LICENSE"):
         shutil.copy(os.path.join(ROOT, name), kit)
@@ -50,7 +50,8 @@ def install(tmp, version, limit):
     cmd = [os.path.join(kit, "install.sh"), "--no-assistant", "--profile", profile, "--with", "conversations"]
     run = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True)
     assert run.returncode == 0, run.stdout + run.stderr
-    assert os.path.isfile(os.path.join(profile, "extensions", ID + ".xpi")), run.stdout
+    for addon in (ID, "main@malimbe", "theme@malimbe"):
+        assert os.path.isfile(os.path.join(profile, "extensions", addon + ".xpi")), run.stdout
     return run.stdout
 
 

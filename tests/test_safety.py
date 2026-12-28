@@ -24,6 +24,10 @@ for folder, _, files in os.walk(os.path.join(ROOT, "addon")):
         if name.endswith((".js", ".html", ".css")):
             assert not re.search(UNSAFE, read(os.path.join(folder, name))), f"network or unsafe code in {name}"
 
+theme = json.loads(read("theme/manifest.json"))
+assert not {"permissions", "optional_permissions", "background", "experiment_apis"} & set(theme), "the theme is only a look"
+assert not re.search(r"url\(|@import", read("theme/theme.css")), "the theme loads nothing"
+
 commands = set(re.findall(r'case "(\w+)"', read("addon/background/assistant.js")))
 assert commands == {"ping", "reply", "forward", "new", "propose_moves", "moves_status"}, commands
 print("safety: all tests passed")

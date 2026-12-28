@@ -1,6 +1,6 @@
 # Third-party software
 
-The Malimbe add-on, helper and plugin contain no third-party code.
+The Malimbe add-on, theme, helper and plugin contain no third-party code.
 
 ## Extras
 

@@ -18,6 +18,7 @@ These rules aren't open for change:
 
 ```
 addon/      the Thunderbird add-on: background/ (one file per feature), settings/, assistant/, mentions/, reading/
+theme/      the Thunderbird theme: colours in manifest.json, layout in theme.css
 helper/     the local helper, started by Thunderbird
 plugin/     the Claude Code plugin: mail search, drafts, sorting
 extras/     installers for other people's software
@@ -34,6 +35,7 @@ optionally `addon/` (an add-on to package and install), `install.sh` and `uninst
 
 ## Releasing
 
-1. Raise the version in `addon/manifest.json`, and in `plugin/.claude-plugin/plugin.json` if the plugin changed.
+1. Raise the version in `addon/manifest.json`. If they changed, also raise it in `theme/manifest.json` and
+   `plugin/.claude-plugin/plugin.json`.
 2. Add a `## vX.Y.Z` section to `CHANGELOG.md`. It becomes the release notes.
 3. Push the tag `vX.Y.Z`. GitHub runs the checks, builds the add-on and publishes the release.

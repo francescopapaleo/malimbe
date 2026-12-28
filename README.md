@@ -1,21 +1,23 @@
 # Malimbe
 
-Everyday tools for [Thunderbird](https://www.thunderbird.net), in one add-on:
+Everyday tools for [Thunderbird](https://www.thunderbird.net), in one add-on and a matching theme:
 
 - **@Mentions**: type `@` in a message to mention a contact and add them to Cc (or To).
 - **Move Conversation To**: right-click a message to move its whole conversation, wherever its messages are.
   Your replies stay in Sent.
 - **Readable emails** (off by default): one clear font and size for every email you receive.
+- **Theme** (optional): a calm, flat look in greys with one blue accent, light or dark like your system.
 - **Assistant** (off by default): the [Claude Code](https://code.claude.com/docs) on your computer can search
   your mail, prepare drafts and propose moves. It can't send, and nothing moves until you click *Move*.
 
 The name comes from the malimbes, African forest birds of the weaver family that build neatly woven nests.
 
-It works on macOS and Linux with Thunderbird 153 (ESR) or newer. You can use the first three without Claude Code.
+It works on macOS and Linux with Thunderbird 153 (ESR) or newer. Only the assistant needs Claude Code.
 
 ## Install
 
-**Only the add-on**: download the `.xpi` file from the [latest release](https://github.com/francescopapaleo/malimbe/releases/latest).
+**Without the assistant**: download `malimbe-X.Y.Z.xpi`, and `malimbe-theme-X.Y.Z.xpi` if you want the theme, from the
+[latest release](https://github.com/francescopapaleo/malimbe/releases/latest).
 In Thunderbird, open *Tools → Add-ons and Themes → ⚙ → Install Add-on From File…*.
 
 **With the assistant**, you also need Claude Code, `zip`, `unzip`, `curl`, and Python 3.9 or newer with SQLite 3.43 or
@@ -33,6 +35,11 @@ settings.
 On Linux, the Snap and Flatpak versions of Thunderbird can block the assistant's helper. Use your distribution's
 package or the version from thunderbird.net.
 
+### Theme
+
+Choose it in *Tools → Add-ons and Themes → Themes*. It uses the Open Sans font if it's installed on your computer,
+otherwise your system's font. For more room, try *View → Density → Relaxed* and *View → Font Size*.
+
 ### Extras
 
 `./install.sh --with NAME...` also sets up other people's free tools, downloaded from their official sources:
@@ -40,7 +47,9 @@ package or the version from thunderbird.net.
 `calendars` (subscriptions to `.ics` links). `./install.sh --list` describes them, and
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) gives their licences.
 
-If Thunderbird says one of them is incompatible, open *Tools → Add-ons and Themes → Extensions*, click
+@Mentions work in Thunderbird's own message windows, not in the quick reply box of Thunderbird Conversations.
+
+If Thunderbird says an extra is incompatible, open *Tools → Add-ons and Themes → Extensions*, click
 *⚙ → Check for Updates*, then turn it on. If the warning stays after a restart, it doesn't support your version yet.
 
 ## Using the assistant
@@ -72,10 +81,12 @@ Claude Code ── tbmail.py ──▶ index on your computer ◀── Thunderb
 The add-on uses only Thunderbird's official APIs. It doesn't have the permission to send or permanently delete
 mail. Thunderbird asks you separately before readable emails or the assistant get the permissions they need.
 
+The theme is a separate add-on with only colours and a stylesheet. A Thunderbird update can change how parts of it look.
+
 ## Update and remove
 
-To update, run `git pull`, then `./install.sh` with Thunderbird closed. `./uninstall.sh` removes the add-on, the helper
-and the mail index. To remove the plugin, run `/plugin uninstall malimbe@malimbe` in Claude Code.
+To update, run `git pull`, then `./install.sh` with Thunderbird closed. `./uninstall.sh` removes the add-on, the theme,
+the helper and the mail index. To remove the plugin, run `/plugin uninstall malimbe@malimbe` in Claude Code.
 
 ## Contributing
 

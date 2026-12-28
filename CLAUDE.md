@@ -1,7 +1,7 @@
 # Malimbe
 
-A Thunderbird add-on, its local helper and a Claude Code plugin. Read `README.md` and `CONTRIBUTING.md` for the layout,
-the rules and how to release.
+A Thunderbird add-on, its theme, its local helper and a Claude Code plugin. Read `README.md` and `CONTRIBUTING.md`
+for the layout, the rules and how to release.
 
 - This repository is public: no real names, emails, company names, internal links or secrets, in files or commits.
 - The add-on must never send mail or move it without the user's click. `tests/test_safety.py` guards this.
