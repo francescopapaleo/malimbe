@@ -54,7 +54,7 @@ def build():
 def references(name, text):
     """The packaged files that a file loads."""
     folder = os.path.dirname(name)
-    for ref in re.findall(r"""(?:src=|href=|from |file: |stylesheet": |url: [`"']|(?:page|icon|32)": )["'`]?([\w./-]+\.\w+)""", text):
+    for ref in re.findall(r"""(?:src=|href=|from |file: |stylesheet": |url: [`"']|(?:page|icon|32)": |(?:STYLE|SCRIPT) = ")["'`]?([\w./-]+\.\w+)""", text):
         yield ref.lstrip("/") if ref.startswith("/") or name == "manifest.json" else os.path.normpath(os.path.join(folder, ref))
 
 

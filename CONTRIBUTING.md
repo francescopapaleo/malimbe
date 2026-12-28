@@ -20,7 +20,7 @@ These rules aren't open for change:
 
 ```
 addon/      the Thunderbird add-on: background/ (one file per feature), settings/, accounts/
-            (connecting calendars and contacts), assistant/, mentions/, reading/
+            (connecting calendars and contacts), assistant/, jira/, mentions/, reading/
 theme/      the Thunderbird theme: colours in manifest.json, layout in theme.css
 helper/     the local helper, started by Thunderbird
 plugin/     the Claude Code plugin: mail search, drafts, sorting

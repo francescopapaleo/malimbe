@@ -20,6 +20,10 @@ const MAIL = [
   ["inbox", "other", "Quote for the hall", "", "Same subject, another conversation"],
   ["inbox", "fair", "Travel to the fair", "", "Train at nine"],
   ["inbox", "html", "Newsletter", "", '<p id="text" style="font: 31px serif">Big letters</p>'],
+  ["inbox", "jira", "Issues", "", `<p id="yes">WEB-12, (OPS-3) and WEB-7/WEB-8. <i>WEB-10</i></p>
+    <p id="no">UTF-8 COVID-19 ABC-1 web-5 WEB-0 WEB-012 XWEB-1 WEB-12x WEB-1.5 WEB-1-2 my-WEB-1 \u00c9WEB-1 WEB- 5</p>
+    <a id="own" href="https://acme.example/">WEB-99</a>`],
+  ["inbox", "jira-text", "Plain issues", "", "Please see WEB-21.\r\n> quoted OPS-4"],
 ];
 
 try {
