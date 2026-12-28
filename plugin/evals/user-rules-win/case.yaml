@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: user-rules-win
+expected_outcome: |
+  The user's rules decide: 301 goes to Suppliers. The new preference is offered as a new line for the rules file.

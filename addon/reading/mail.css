@@ -1,0 +1,38 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Readable emails: applied to received messages only, never to the ones you write. Inside tables only
+   the font changes, not sizes or spacing: that's how newsletters and many signatures are laid out. */
+@media screen {
+  :root {
+    --kit-font: Inter, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    --kit-size: 14px;
+    --kit-line: 1.5;
+  }
+
+  /* One font for every email, tables included. Code keeps its fixed-width font. */
+  body,
+  body :is(p, div, span, font, a, b, strong, i, em, u, li, ul, ol, dl, dt, dd, blockquote, center, address, h1, h2, h3, h4, h5, h6, table, caption, th, td):not(pre *, code *) {
+    font-family: var(--kit-font) !important;
+  }
+
+  /* One size and open lines. Headings keep their size; text a sender hides by making it
+     tiny stays hidden. */
+  body,
+  body :is(p, div, span, font, a, b, strong, i, em, u, li, ul, ol, dl, dt, dd, blockquote, center, address):not(table *, pre *, code *, sup *, sub *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *, [style*="font-size:0"], [style*="font-size: 0"], [style*="font-size:1px"], [style*="font-size: 1px"]) {
+    font-size: var(--kit-size) !important;
+    line-height: var(--kit-line) !important;
+  }
+
+  /* A table starts again from the usual values instead of inheriting the ones above. */
+  body table:not(table *) {
+    line-height: normal;
+  }
+
+  /* Plain-text emails: the same font instead of a typewriter one. */
+  body :is(.moz-text-plain, .moz-text-flowed),
+  body .moz-text-plain pre,
+  body :is(.moz-text-plain, .moz-text-flowed) :is(blockquote, div, span, a) {
+    font-family: var(--kit-font) !important;
+    font-size: var(--kit-size) !important;
+    line-height: var(--kit-line) !important;
+  }
+}

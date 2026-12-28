@@ -1,0 +1,10 @@
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+# Private calendar links, in case one is copied here by mistake
+calendars.conf
+**/evals/results/
+
+# A chat in development, not published yet
+/chat/

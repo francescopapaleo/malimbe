@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Malimbe Settings</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <h1>Malimbe</h1>
+
+  <section>
+    <label><input type="checkbox" id="mentions"> <strong>@Mentions</strong></label>
+    <p>Type @ in a message to mention a contact and add them as a recipient.</p>
+    <p>Add them to:
+      <label><input type="radio" name="field" value="cc"> Cc</label>
+      <label><input type="radio" name="field" value="to"> To</label></p>
+  </section>
+
+  <section>
+    <label><input type="checkbox" id="moveMenu"> <strong>Move Conversation To</strong></label>
+    <p>Right-click a message to move its whole conversation. Your replies stay in Sent.</p>
+  </section>
+
+  <section>
+    <label><input type="checkbox" id="reading"> <strong>Readable emails</strong></label>
+    <p>Show received emails in one font and size. Emails you write don't change.
+      Thunderbird asks you to allow this, because it changes how emails are displayed.</p>
+  </section>
+
+  <section>
+    <label><input type="checkbox" id="assistant"> <strong>Assistant</strong></label>
+    <p>Lets the Claude Code on this computer prepare drafts and propose moves. It needs the local helper
+      and plugin from the Malimbe installer.</p>
+    <p id="status" role="status"></p>
+    <div id="consent" hidden>
+      <h2>Before you turn on the assistant</h2>
+      <ul>
+        <li><strong>What is shared:</strong> when you ask Claude about your mail, the emails it reads for the
+          answer (text, people, subjects, and attachments you ask about) are sent to Anthropic, or to the
+          provider you chose in Claude Code. Their terms and privacy policy apply.</li>
+        <li><strong>What goes through this add-on:</strong> the text and recipients of drafts, and lists of
+          messages to move. They're exchanged with a helper program on this computer.</li>
+        <li><strong>What it can't do:</strong> send mail, delete it, or move it without your click.</li>
+        <li><strong>Other people's emails:</strong> check that your organisation allows this use.</li>
+      </ul>
+      <p>Turning this off disconnects this add-on. To stop Claude Code from searching your mail, remove the
+        plugin too.</p>
+      <button id="agree" type="button">Turn On Assistant</button>
+      <button id="cancel" type="button">Cancel</button>
+    </div>
+  </section>
+  <script src="settings.js" type="module"></script>
+</body>
+</html>

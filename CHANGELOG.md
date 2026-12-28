@@ -1,0 +1,6 @@
+# Changelog
+
+## v0.1.0
+
+First public version: @mentions, Move Conversation To, readable emails, and an optional assistant that works with
+Claude Code. Needs Thunderbird 153 or newer, on macOS or Linux.
