@@ -10,12 +10,12 @@ FOLDERS = {"Inbox": "INBOX", "Sent": "Objets envoy&AOk-s", "Trash": "Corbeille",
            "ACME": "ACME", "Shows": "Trade Shows", "Cafe": "Caf&AOk-"}
 # conversation, message, folder, subject, sender
 MAIL = [
-    (1, "a1", "Inbox", "Quote", "ann@acme.com"), (1, "a2", "ACME", "Re: Quote", "me@example.com"),
-    (1, "a3", "Sent", "Re: Quote", "me@example.com"), (1, "a4", "Trash", "Re: Quote", "ann@acme.com"),
-    (2, "b1", "ACME", "Only sent left", "ann@acme.com"), (2, "b2", "Sent", "Re: Only sent left", "me@example.com"),
-    (3, "c1", "Shows", "Travel", "bob@other.org"), (3, "c2", "ACME", "Re: Travel", "me@example.com"),
-    (4, "d1", "Inbox", "Never filed", "bob@other.org"), (4, "d2", "Starred", "Never filed", "bob@other.org"),
-    (5, "e1", "Cafe", "ACMEX news", "bob@other.org"),
+    (1, "a1", "Inbox", "Quote", "ann@acme.example"), (1, "a2", "ACME", "Re: Quote", "me@example.com"),
+    (1, "a3", "Sent", "Re: Quote", "me@example.com"), (1, "a4", "Trash", "Re: Quote", "ann@acme.example"),
+    (2, "b1", "ACME", "Only sent left", "ann@acme.example"), (2, "b2", "Sent", "Re: Only sent left", "me@example.com"),
+    (3, "c1", "Shows", "Travel", "bob@other.example"), (3, "c2", "ACME", "Re: Travel", "me@example.com"),
+    (4, "d1", "Inbox", "Never filed", "bob@other.example"), (4, "d2", "Starred", "Never filed", "bob@other.example"),
+    (5, "e1", "Cafe", "ACMEX news", "bob@other.example"),
 ]
 
 
@@ -55,19 +55,19 @@ def main():
         splits = ids("splits")
         assert set(splits) == {1, 3}, splits
         assert splits[1]["folders"] == {"Inbox": 1, "ACME": 1, "Objets envoyés": 1}, splits[1]
-        assert splits[1]["outside"] == {"acme.com": 1} and splits[1]["largest_folder"] == "ACME"
+        assert splits[1]["outside"] == {"acme.example": 1} and splits[1]["largest_folder"] == "ACME"
         assert splits[3]["largest_folder"] is None, "evenly split"
         assert "evenly split" in run("splits")
-        assert set(ids("find", "--people", "acme.com")) == {1, 2}
+        assert set(ids("find", "--people", "acme.example")) == {1, 2}
         assert set(ids("find", "--subject", "acme")) == set(), "whole words only"
         assert set(ids("find", "--folder", "Café")) == {5}
 
         shown = run("show", "1")
-        assert "ACME  | me@example.com | Re: Quote" in shown and "other conversations with acme.com: 1 in ACME" in shown, shown
+        assert "ACME  | me@example.com | Re: Quote" in shown and "other conversations with acme.example: 1 in ACME" in shown, shown
         assert "No conversation 99" in run("show", "99", ok=False)
         assert "ACME   (me@example.com@imap.example.com): 3 conversations, 0 with nobody" in run("folders"), run("folders")
         with open(os.path.join(tmp, "rules.md"), "w") as f:
-            f.write("- Our own domains: example.net, bob@other.org.\n")
+            f.write("- Our own domains: example.net, bob@other.example.\n")
         assert ids("splits")[3]["outside"] == {}, "domains in the rules are ours"
 
         decisions, out = os.path.join(tmp, "d.json"), os.path.join(tmp, "out.json")
