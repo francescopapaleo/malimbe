@@ -46,16 +46,18 @@ otherwise your system's font. For more room, try *View → Density → Relaxed* 
 
 - `send-later`: schedule messages.
 - `conversations`: Thunderbird Conversations, whole threads in the reading pane.
-- `conversations-style`: our clearer look for it.
+- `conversations-style`: our clearer look for it, with readable emails.
 - `languagetool`: a grammar server on your computer.
 - `calendars`: read-only subscriptions to `.ics` links.
 
 `./install.sh --list` describes them, and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) gives their licences.
 
-Thunderbird Conversations shows emails in its own page, which other add-ons can't change. There, readable emails has no
-effect, and @mentions don't work in the quick reply box. They work in Thunderbird's own windows and tabs.
-To mention people when you reply, tick *Hide Quick Reply* in the preferences of Conversations: its reply arrows open
-Thunderbird's own message window.
+Thunderbird Conversations shows emails in its own page, which other add-ons can't change. So:
+
+- **Readable emails** needs the `conversations-style` extra there. While it's installed, received emails are readable
+  everywhere, even if you turn the feature off in the settings.
+- **@Mentions** don't work in the quick reply box. To mention people when you reply, tick *Hide Quick Reply* in the
+  preferences of Conversations: its reply arrows open Thunderbird's own message window.
 
 If Thunderbird says an extra is incompatible, open *Tools → Add-ons and Themes → Extensions*, click
 *⚙ → Check for Updates*, then turn it on. If the warning stays after a restart, it doesn't support your version yet.

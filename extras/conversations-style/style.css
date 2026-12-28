@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Thunderbird Conversations: clearer subject and sender lines, and one card per email. A user stylesheet, limited
-   to that add-on's own page: it doesn't touch the rest of Thunderbird or the text of emails.
+   to that add-on's own page: it doesn't touch the rest of Thunderbird. The installer adds readable emails after it.
    Sizes are in rem so that they follow View > Font Size. Parts of this page are web
    components, so each selector has to stay within one of them. */
 @-moz-document url-prefix("chrome://conversations/") {

@@ -16,7 +16,13 @@ fi
 
 user="$profile/chrome/userContent.css"
 mkdir -p "$profile/chrome"
-cp "$MODULE_DIR/style.css" "$profile/chrome/$SHEET"
+# The style of Conversations, then the add-on's readable emails, which can't reach Conversations by itself.
+{
+  cat "$MODULE_DIR/style.css"
+  printf '\n@-moz-document %s {\n' "$EMAILS"
+  cat "$KIT_ROOT/addon/reading/mail.css"
+  printf '}\n'
+} > "$profile/chrome/$SHEET"
 # @import only works at the top of a stylesheet. The user's own rules stay below it.
 [ -f "$user" ] || : > "$user"
 if ! grep -qF "$IMPORT" "$user"; then

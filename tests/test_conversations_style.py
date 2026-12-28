@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Tests that the conversations-style extra comes and goes without touching the user's own styles and settings.
 Run by scripts/check.sh, in a temporary profile."""
-import os, subprocess, tempfile
+import os, re, subprocess, tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 MODULE = os.path.join(ROOT, "extras", "conversations-style")
@@ -44,6 +44,10 @@ def check(prefs, own_css=None, other_sheet=False, running=False):
         run("install.sh")
         assert read(user) == f'@import url("{SHEET}");\n' + (own_css or ""), read(user)
         assert read(prefs_js).count(SETTING) == 1 and os.path.isfile(os.path.join(chrome, SHEET))
+        sheet = read(os.path.join(chrome, SHEET))
+        assert sheet.startswith(css) and mail in sheet and sheet.count("@-moz-document") == 2, "both styles, once"
+        assert sheet.count("{") == sheet.count("}"), "every block is closed"
+        assert re.search(r'\n@-moz-document url-prefix\("imap://"\), url-prefix\("mailbox://"\)[^{]* \{\n', sheet)
         run("uninstall.sh")
         assert not os.path.exists(os.path.join(chrome, SHEET))
         assert (read(user) if os.path.exists(user) else None) == (own_css or None)
@@ -51,6 +55,7 @@ def check(prefs, own_css=None, other_sheet=False, running=False):
         assert read(prefs_js) == left, read(prefs_js)
 
 
+css, mail = read(os.path.join(MODULE, "style.css")), read(os.path.join(ROOT, "addon", "reading", "mail.css"))
 OTHER = 'user_pref("mail.uidensity", 2);\n'
 check(OTHER)
 check(OTHER + SETTING)  # the user had already turned stylesheets on: they stay on
@@ -58,7 +63,6 @@ check(OTHER, own_css="body { color: red }\n\n/* mine */\n")
 check(OTHER, other_sheet=True)
 check(OTHER, running=True)
 
-css = read(os.path.join(MODULE, "style.css"))
 assert css.count("@-moz-document") == 1 and '@-moz-document url-prefix("chrome://conversations/") {' in css
-assert "url(" not in css and "@import" not in css, "the style loads nothing"
+assert not any(x in css + mail for x in ("url(", "@import")), "the styles load nothing"
 print("conversations style: all tests passed")
