@@ -11,7 +11,7 @@ How Malimbe follows the rules of Thunderbird's add-on store, and what to send wi
 | Rule | In Malimbe |
 |---|---|
 | Ask only for permissions that are used now, not for later | Each one is explained below, and the test finds where it's used |
-| No remote code, `eval`, or HTML made from text | Build pages with `createElement` and `textContent`. The add-on makes no network requests: the web addresses in `accounts/providers.js` are only shown, copied, or opened in the browser on a click |
+| No remote code, `eval`, or HTML made from text | Build pages with `createElement` and `textContent`. The add-on makes no network requests |
 | Readable code: nothing minified or generated | The `.xpi` holds the files of `addon/` as they are. There's no build step to reproduce |
 | No unused or duplicate files | The test follows what each file loads, from `manifest.json` |
 | No Experiment where an official API exists | The main add-on has none |
@@ -36,7 +36,7 @@ How Malimbe follows the rules of Thunderbird's add-on store, and what to send wi
 | `menus` | *Move Conversation To* |
 | `notifications` | Say what was moved |
 | `storage` | Settings and recent folders |
-| `messagesModify` | Readable emails: a stylesheet for received messages. Jira links: a script that turns issue keys into links. Both change what is displayed, not the messages |
+| `messagesModify` | Readable emails: a stylesheet for received messages. It changes how they look, not the messages |
 | `nativeMessaging` (optional) | The assistant: talk to the helper on the same computer |
 | `sensitiveDataUpload` (optional) | The assistant: tell the user that mail can reach a third party |
 
@@ -57,29 +57,22 @@ Malimbe reads messages and contacts, so a person reviews it. Answer reviewers wi
 > - @Mentions: type @ and a name in a message to mention a contact and add them to Cc, or To if you prefer.
 > - Move Conversation To: right-click a message to move its whole conversation. Your replies stay in Sent.
 > - Readable emails: one clear font and size for the emails you receive. You can turn it off in the settings.
-> - Jira links: issue keys such as WEB-123 in the emails you read open the issue in your browser. Off until you enter
->   the address of your Jira and your project keys.
-> - Calendars and contacts: a guide to connect the ones you keep at Infomaniak or IONOS.
 > - Assistant (off by default): lets the Claude Code installed on your computer prepare drafts and propose moves. It
 >   needs a helper program, installed separately. It can't send mail, and nothing moves until you click Move.
 >
-> Privacy: the first five work entirely inside Thunderbird, which syncs your calendars and contacts itself. If you turn on the assistant, the add-on exchanges the
+> Privacy: the first three work entirely inside Thunderbird. If you turn on the assistant, the add-on exchanges the
 > text and recipients of drafts, and lists of messages to move, with the helper on your computer. The emails Claude Code
 > reads for you are sent to Anthropic, or to the provider you chose there.
 
 **Notes to reviewers**
 
-> No account is needed to test the first five features.
+> No account is needed to test the first three features.
 >
 > 1. Mentions: add a contact, write a message, type @ and the first letters of the name, press Enter. The person is added
 >    to Cc. Delete the mention: they're removed.
 > 2. Move Conversation To: right-click a message that has replies, and pick a folder. Undo works.
 > 3. Readable emails: open an HTML message, then turn the feature off in the add-on's settings and open it again.
-> 4. Jira links: in the settings, enter acme.atlassian.net and WEB. In an email with the text WEB-123, the key becomes
->    a link.
-> 5. Calendars and contacts: click Connect in the settings. The page only shows addresses to copy, and opens the
->    calendar, the address book, or the provider's page in the browser.
-> 6. Assistant: needs the helper from the homepage, on macOS or Linux, best in a virtual machine. Without Claude Code,
+> 4. Assistant: needs the helper from the homepage, on macOS or Linux, best in a virtual machine. Without Claude Code,
 >    `plugin/skills/thunderbird-mail/tbdraft.py new --to a@b.example --subject Test --body Hello` opens a draft.
 >
 > The source is the package itself: nothing is minified or generated, and there are no third-party libraries.

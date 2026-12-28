@@ -6,9 +6,6 @@ Everyday tools for [Thunderbird](https://www.thunderbird.net), in one add-on and
 - **Move Conversation To**: right-click a message to move its whole conversation, wherever its messages are.
   Your replies stay in Sent.
 - **Readable emails**: one clear font and size for every email you receive. You can turn it off in the settings.
-- **Jira links**: issue keys such as `WEB-123` in the emails you read become links to the issue. Off until you fill in
-  the settings.
-- **Calendars and contacts**: a guide to connect the ones you keep at Infomaniak or IONOS.
 - **Theme** (optional): a calm, flat look in greys with one blue accent, light or dark like your system.
 - **Assistant** (off by default): the [Claude Code](https://code.claude.com/docs) on your computer can search
   your mail, prepare drafts and propose moves. It can't send, and nothing moves until you click *Move*.
@@ -43,18 +40,6 @@ package or the version from thunderbird.net.
 Choose it in *Tools → Add-ons and Themes → Themes*. It uses the Open Sans font if it's installed on your computer,
 otherwise your system's font. For more room, try *View → Density → Relaxed* and *View → Font Size*.
 
-### Calendars and contacts
-
-In the Malimbe settings, click *Connect…* and choose Infomaniak or IONOS. The page gives you the server address and the
-username to copy, and opens the right part of Thunderbird. You type your password in Thunderbird, which does the
-syncing: Malimbe never sees it. IONOS describes this for its Mail Business mailboxes.
-
-### Jira links
-
-In the Malimbe settings, enter the address of your Jira (Cloud or your own server, with https) and your project keys,
-such as `WEB, OPS`. Only those keys become links, so `UTF-8` stays as it is. Malimbe doesn't sign in to Jira or contact it:
-your browser opens the issue when you click.
-
 ### Extras
 
 `./install.sh --with NAME...` also sets up these free tools. Other people's are downloaded from their official sources:
@@ -67,8 +52,8 @@ your browser opens the issue when you click.
 
 `./install.sh --list` describes them, and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) gives their licences.
 
-Thunderbird Conversations shows emails in its own page, which other add-ons can't change. There, readable emails and Jira
-links have no effect, and @mentions don't work in the quick reply box. They work in Thunderbird's own windows and tabs.
+Thunderbird Conversations shows emails in its own page, which other add-ons can't change. There, readable emails has no
+effect, and @mentions don't work in the quick reply box. They work in Thunderbird's own windows and tabs.
 
 If Thunderbird says an extra is incompatible, open *Tools → Add-ons and Themes → Extensions*, click
 *⚙ → Check for Updates*, then turn it on. If the warning stays after a restart, it doesn't support your version yet.
@@ -117,6 +102,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see [SECUR
 
 Copyright (C) 2026 Francesco Papaleo. [GPL-3.0-or-later](LICENSE). Written with the help of Claude Code.
 
-Malimbe is an independent project. It isn't made, endorsed or sponsored by Mozilla, MZLA Technologies,
-Anthropic, Atlassian, Infomaniak or IONOS. Thunderbird, Claude, Claude Code, Jira and the other names are trademarks of
-their owners.
+Malimbe is an independent project. It isn't made, endorsed or sponsored by Mozilla, MZLA Technologies or
+Anthropic. Thunderbird, Claude and Claude Code are trademarks of their owners.
