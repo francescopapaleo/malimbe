@@ -15,7 +15,7 @@ while IFS= read -r f; do
   if grep -qE '^(import|export) ' "$f"; then node --input-type=module --check < "$f"; else node --check "$f"; fi
 done < <(find addon chat tests -name '*.js' 2>/dev/null)
 echo "Shell"
-for f in install.sh uninstall.sh scripts/*.sh extras/*/*.sh; do bash -n "$f"; done
+for f in install.sh uninstall.sh scripts/*.sh extras/*/*.sh tests/thunderbird/*.sh; do bash -n "$f"; done
 echo "JSON"
 while IFS= read -r f; do
   python3 -m json.tool "$f" >/dev/null || { echo "Invalid JSON: $f" >&2; exit 1; }

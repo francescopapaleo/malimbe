@@ -28,6 +28,9 @@ theme = json.loads(read("theme/manifest.json"))
 assert not {"permissions", "optional_permissions", "background", "experiment_apis"} & set(theme), "the theme is only a look"
 assert not re.search(r"url\(|@import", read("theme/theme.css")), "the theme loads nothing"
 
+oldest = manifest["browser_specific_settings"]["gecko"]["strict_min_version"]
+assert f'version: ["{oldest}esr", "latest"]' in read(".github/workflows/check.yml"), "GitHub tests the oldest version we support"
+
 commands = set(re.findall(r'case "(\w+)"', read("addon/background/assistant.js")))
 assert commands == {"ping", "reply", "forward", "new", "propose_moves", "moves_status"}, commands
 print("safety: all tests passed")
