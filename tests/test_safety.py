@@ -18,20 +18,11 @@ assert not {"nativeMessaging", "sensitiveDataUpload"} & always, "asked for when 
 assert "experiment_apis" not in manifest, "the main add-on uses official APIs only"
 assert re.search(r"\n  assistant: false,", read("addon/background/settings.js")), "the assistant is off by default"
 
-# The one file with web addresses: shown to the user, or opened in the browser on a click.
-PROVIDERS = "addon/accounts/providers.js"
-hosts = set(re.findall(r"https?://[\w.${}-]+", read(PROVIDERS)))
-assert hosts == {"https://sync.infomaniak.com", "https://config.infomaniak.com", "https://faq.infomaniak.com",
-                 "https://dav.mailbusiness.ionos.${end}", "https://www.ionos.com"}, hosts
-
 UNSAFE = r"https?://|\bfetch\(|XMLHttpRequest|WebSocket|\beval\(|innerHTML\s*="
 for folder, _, files in os.walk(os.path.join(ROOT, "addon")):
     for name in files:
         if name.endswith((".js", ".html", ".css")):
-            text = read(os.path.join(folder, name))
-            if os.path.samefile(os.path.join(folder, name), os.path.join(ROOT, PROVIDERS)):
-                text = text.replace("https://", "")
-            assert not re.search(UNSAFE, text), f"network or unsafe code in {name}"
+            assert not re.search(UNSAFE, read(os.path.join(folder, name))), f"network or unsafe code in {name}"
 
 theme = json.loads(read("theme/manifest.json"))
 assert not {"permissions", "optional_permissions", "background", "experiment_apis"} & set(theme), "the theme is only a look"
