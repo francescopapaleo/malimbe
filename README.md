@@ -54,6 +54,8 @@ otherwise your system's font. For more room, try *View → Density → Relaxed* 
 
 Thunderbird Conversations shows emails in its own page, which other add-ons can't change. There, readable emails has no
 effect, and @mentions don't work in the quick reply box. They work in Thunderbird's own windows and tabs.
+To mention people when you reply, tick *Hide Quick Reply* in the preferences of Conversations: its reply arrows open
+Thunderbird's own message window.
 
 If Thunderbird says an extra is incompatible, open *Tools → Add-ons and Themes → Extensions*, click
 *⚙ → Check for Updates*, then turn it on. If the warning stays after a restart, it doesn't support your version yet.
