@@ -2,6 +2,7 @@
 // Turns each feature on or off, following the settings.
 import { isConnected, setAssistant } from "./assistant.js";
 import { onButton } from "./button.js";
+import { setJira } from "./jira.js";
 import { setMentions } from "./mentions.js";
 import { setMoveMenu } from "./move-menu.js";
 import { setReading } from "./reading.js";
@@ -9,7 +10,9 @@ import { getSettings } from "./settings.js";
 
 async function apply() {
   const s = await getSettings();
-  const steps = { mentions: setMentions, moveMenu: setMoveMenu, reading: setReading, assistant: setAssistant };
+  const steps = {
+    mentions: setMentions, moveMenu: setMoveMenu, reading: setReading, jira: setJira, assistant: setAssistant,
+  };
   for (const [name, set] of Object.entries(steps)) {
     try {
       await set(s[name]);

@@ -216,11 +216,11 @@ def move_conversation_from_the_menu_and_undo(me):
     me.click_message("quote-1", button=2)
     me.choose("Move Conversation To", "Test", "Acme")
     me.expect("Acme", "quote-1", "quote-3")
-    me.expect("Inbox", "other", "fair", "html")
+    me.expect("Inbox", "other", "fair", "html", "jira", "jira-text")
     me.expect("Sent", "quote-2")
     me.tb.js("goDoCommand('cmd_undo');")
     me.expect("Acme")
-    me.expect("Inbox", "quote-1", "quote-3", "other", "fair", "html")
+    me.expect("Inbox", "quote-1", "quote-3", "other", "fair", "html", "jira", "jira-text")
 
 
 def move_to_a_recent_folder(me):
@@ -285,6 +285,71 @@ def readable_emails_and_turning_them_off(me):
     me.click_message("fair")
     me.click_message("html")
     me.tb.until("one font size in an email opened later", font, "14px")
+
+
+def jira_links(me):
+    doc = ABOUT + "const doc = tabmail.currentAboutMessage?.getMessagePaneBrowser()?.contentDocument;"
+    links = doc + "return [...(doc?.querySelectorAll('a.malimbe-jira') || [])].map((a) => a.href).join(' ') === args[0];"
+    text = doc + "return doc.body.textContent;"
+
+    def fill(address, projects):
+        me.open_tab("Malimbe Settings")
+        me.page_until("the settings", "return document.getElementById('mentions').checked;")
+        for name, value in (("address", address), ("projects", projects)):
+            me.page(f"""const x = document.getElementById("jira-{name}"); x.value = {json.dumps(value)};
+              x.dispatchEvent(new content.Event("change"));""")
+
+    def saved(address, projects):
+        me.page_until("the saved values", f"""return document.getElementById("jira-address").value === {json.dumps(address)} &&
+          document.getElementById("jira-projects").value === {json.dumps(projects)};""")
+
+    def back():
+        me.tb.js("document.getElementById('tabmail').switchToTab(0);")
+
+    me.open_folder("Inbox")
+    me.click_message("jira")
+    me.tb.until("the email", doc + "return !!doc?.getElementById('yes');")
+    before = me.tb.js(text)
+    time.sleep(0.5)
+    equal(me.tb.js(links, ""), True, "no links before the settings are filled in")
+
+    fill("https://acme.atlassian.net/jira/projects", "web, ops")
+    saved("https://acme.atlassian.net", "WEB, OPS")
+    back()
+    site = "https://acme.atlassian.net/browse/"
+    expected = " ".join(site + key for key in ("WEB-12", "OPS-3", "WEB-7", "WEB-8", "WEB-10"))
+    me.tb.until("links in the open email", links, expected)
+    equal(me.tb.js(text), before, "the text")
+    equal(me.tb.js(doc + "return doc.getElementById('own').href;"), "https://acme.example/", "the sender's own link")
+
+    # A real click. A stand-in takes the place of what opens the browser.
+    me.tb.js("""const id = Components.ID("{5f6a3c52-7a0e-4a54-9d7a-2f1c3b0f6e11}");
+      window.opened = [];
+      const service = { QueryInterface: ChromeUtils.generateQI(["nsIExternalProtocolService"]),
+        isExposedProtocol: () => true, loadURI: (uri) => void window.opened.push(uri.spec) };
+      Components.manager.QueryInterface(Ci.nsIComponentRegistrar).registerFactory(id, "test",
+        "@mozilla.org/uriloader/external-protocol-service;1", { createInstance: (iid) => service.QueryInterface(iid) });""")
+    me.tb.click(doc + "return doc.querySelector('a.malimbe-jira');")
+    me.tb.until("the browser to open", "return window.opened.join() === args[0];", site + "WEB-12")
+
+    me.click_message("jira-text")
+    me.tb.until("links in a plain email opened later", links, f"{site}WEB-21 {site}OPS-4")
+
+    fill("http://acme.example", "OPS")
+    me.page_until("the error", "return document.getElementById('jira-status').textContent.includes('https');")
+    back()
+    equal(me.tb.js(links, f"{site}WEB-21 {site}OPS-4"), True, "a wrong address changes nothing")
+    fill("jira.acme.example", "OPS")
+    back()
+    me.tb.until("the new address", links, "https://jira.acme.example/browse/OPS-4")
+    fill("", "")
+    back()
+    me.tb.until("no links once emptied", links, "")
+    me.click_message("jira")
+    me.tb.until("the email again", doc + "return !!doc?.getElementById('yes');")
+    time.sleep(0.5)
+    equal(me.tb.js(links, ""), True, "no links in emails opened later")
+    equal(me.tb.js(text), before, "the text at the end")
 
 
 def connect_calendars_and_contacts(me):
@@ -358,12 +423,12 @@ def proposal_moves_only_what_is_ticked(me):
     equal(me.tool("tbmove.py", "propose", path)["waiting_for_approval"], True, "waiting")
     me.open_tab("Proposed Moves")
     me.page_until("both rows", "return document.querySelectorAll('.row').length === 2;")
-    equal(me.messages("Inbox"), ["fair", "html", "other"], "nothing moves before the click")
+    equal(me.messages("Inbox"), sorted(["fair", "html", "other", "jira", "jira-text"]), "nothing moves before the click")
     me.page_click("input[type=checkbox][aria-label='The other quote']")
     me.page_until("one message", "return document.getElementById('move').textContent === 'Move 1 Message';")
     me.page_click("#move")
     me.expect("Fairs", "fair")
-    me.expect("Inbox", "html", "other")
+    me.expect("Inbox", "html", "other", "jira", "jira-text")
     me.page_until("the result", "return document.getElementById('status').textContent === '1 message moved.';")
     results = [c["result"] for c in me.tool("tbmove.py", "status")["conversations"]]
     equal(results, ["moved", "waiting"], "the status")
@@ -391,8 +456,8 @@ def theme_applies(me):
 
 
 TESTS = [move_conversation_from_the_menu_and_undo, move_to_a_recent_folder, mention_someone_by_typing,
-         readable_emails_and_turning_them_off, connect_calendars_and_contacts, assistant_needs_consent, draft_opens_and_is_not_sent,
-         proposal_moves_only_what_is_ticked, assistant_can_be_turned_off, theme_applies]
+         readable_emails_and_turning_them_off, jira_links, connect_calendars_and_contacts, assistant_needs_consent,
+         draft_opens_and_is_not_sent, proposal_moves_only_what_is_ticked, assistant_can_be_turned_off, theme_applies]
 
 
 # ---- run --------------------------------------------------------------------------

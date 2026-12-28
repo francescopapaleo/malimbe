@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Malimbe",
-  "description": "@mentions, moving whole conversations, readable emails, and drafts prepared by the Claude Code on your computer. It can't send mail by itself.",
+  "description": "@mentions, moving whole conversations, readable emails, Jira links, help to connect Infomaniak and IONOS calendars, and drafts prepared by the Claude Code on your computer. It can't send mail by itself.",
   "version": "0.1.0",
   "author": "Francesco Papaleo",
   "homepage_url": "https://github.com/francescopapaleo/malimbe",

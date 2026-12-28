@@ -2,16 +2,18 @@
 
 Malimbe has no server. Its authors receive no data, and it has no statistics, ads or tracking.
 
-## Mentions, moving conversations, readable emails
+## Mentions, moving conversations, readable emails, Jira links
 
 These work entirely inside Thunderbird. Mentions reads your address books to suggest contacts. Moving a
-conversation reads message headers to find its messages. Nothing leaves Thunderbird.
+conversation reads message headers to find its messages. Jira links look for your project keys in the email
+you're reading. Nothing leaves Thunderbird, until you click a Jira link: your browser then opens that issue on the site
+you entered in the settings.
 
 ## Connecting calendars and contacts
 
-This page shows your email addresses, so that you can copy the right one, and your provider's server address. Malimbe
-doesn't contact the provider and never sees your password: you enter it in Thunderbird, which does the syncing. The
-provider's own pages open in your browser, only when you click.
+The page behind *Connect…* in the settings shows your email addresses, so that you can copy the right one, and your
+provider's server address. Malimbe doesn't contact the provider and never sees your password: you enter it in
+Thunderbird, which does the syncing. The provider's own pages open in your browser, only when you click.
 
 ## The assistant
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { getSettings } from "../background/settings.js";
+import { projectKeys, siteAddress } from "../jira/address.js";
 
 // Thunderbird shows its own prompt for these, when the assistant is turned on.
 const NEEDED = { permissions: ["nativeMessaging", "sensitiveDataUpload"] };
@@ -25,6 +26,8 @@ async function load() {
   }
   for (const id of ["mentions", "moveMenu", "reading", "assistant"]) $(id).checked = settings[id];
   for (const input of document.querySelectorAll("input[name=field]")) input.checked = input.value === settings.field;
+  $("jira-address").value = settings.jira.address;
+  $("jira-projects").value = settings.jira.projects.join(", ");
   showStatus();
 }
 
@@ -34,6 +37,22 @@ for (const id of ["mentions", "moveMenu", "reading"]) {
 for (const input of document.querySelectorAll("input[name=field]")) {
   input.addEventListener("change", () => messenger.storage.local.set({ field: input.value }));
 }
+
+async function saveJira() {
+  const address = siteAddress($("jira-address").value);
+  const projects = projectKeys($("jira-projects").value);
+  $("jira-status").textContent =
+    address === null ? "This isn't the address of a Jira site. It looks like company.atlassian.net, and uses https."
+    : projects === null ? "A project key has capital letters and numbers only, such as WEB. Separate several with commas."
+    : address && !projects.length ? "Add your project keys to turn on the links."
+    : projects.length && !address ? "Add the address of your Jira to turn on the links."
+    : "";
+  if (address === null || projects === null) return; // keep what was saved
+  await messenger.storage.local.set({ jira: { address, projects } });
+  $("jira-address").value = address;
+  $("jira-projects").value = projects.join(", ");
+}
+for (const id of ["jira-address", "jira-projects"]) $(id).addEventListener("change", saveJira);
 
 $("accounts").addEventListener("click", () => messenger.tabs.create({ url: "/accounts/accounts.html" }));
 
