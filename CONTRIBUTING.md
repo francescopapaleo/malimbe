@@ -1,7 +1,7 @@
 # Contributing
 
 - Run `scripts/check.sh` before you open a pull request. If you changed the add-on or the theme and have Thunderbird,
-  also run `tests/thunderbird/run.py`: it tests them in a real one, in a throwaway profile.
+  also run `tests/thunderbird/run.py`: it clicks and types in a real one, in a throwaway profile.
 - Follow the rules of Thunderbird's add-on store, in [STORE.md](STORE.md).
 - Your contribution is under the project's licence, GPL-3.0-or-later. Sign off each commit with `git commit -s` to
   confirm the [Developer Certificate of Origin](https://developercertificate.org).
@@ -26,7 +26,7 @@ plugin/     the Claude Code plugin: mail search, drafts, sorting
 extras/     optional tools: installers for other people's software, and a style for one of them
 scripts/    build, checks, and code shared by the installer
 tests/      run by scripts/check.sh: addon/ (its logic, in Node.js), test_*.py (everything else)
-            thunderbird/ is run by hand
+            thunderbird/ uses a real Thunderbird: run it by hand, GitHub does on every push
 ```
 
 ## Modules kept outside this repository
@@ -38,7 +38,7 @@ optionally `addon/` (an add-on to package and install), `install.sh` and `uninst
 
 ## Releasing
 
-1. Run `tests/thunderbird/run.py`, and check [STORE.md](STORE.md) if the release goes to the add-on store.
+1. Check that GitHub's tests pass on `main`, and read [STORE.md](STORE.md) if the release goes to the add-on store.
 2. Raise the version in `addon/manifest.json`. If they changed, also raise it in `theme/manifest.json` and
    `plugin/.claude-plugin/plugin.json`.
 3. Add a `## vX.Y.Z` section to `CHANGELOG.md`. It becomes the release notes.
