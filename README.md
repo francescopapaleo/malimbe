@@ -5,7 +5,8 @@ Everyday tools for [Thunderbird](https://www.thunderbird.net), in one add-on and
 - **@Mentions**: type `@` in a message to mention a contact and add them to Cc (or To).
 - **Move Conversation To**: right-click a message to move its whole conversation, wherever its messages are.
   Your replies stay in Sent.
-- **Readable emails** (off by default): one clear font and size for every email you receive.
+- **Readable emails**: one clear font and size for every email you receive. You can turn it off in the settings.
+- **Calendars and contacts**: a guide to connect the ones you keep at Infomaniak or IONOS.
 - **Theme** (optional): a calm, flat look in greys with one blue accent, light or dark like your system.
 - **Assistant** (off by default): the [Claude Code](https://code.claude.com/docs) on your computer can search
   your mail, prepare drafts and propose moves. It can't send, and nothing moves until you click *Move*.
@@ -39,6 +40,12 @@ package or the version from thunderbird.net.
 
 Choose it in *Tools → Add-ons and Themes → Themes*. It uses the Open Sans font if it's installed on your computer,
 otherwise your system's font. For more room, try *View → Density → Relaxed* and *View → Font Size*.
+
+### Calendars and contacts
+
+In the Malimbe settings, click *Connect…* and choose Infomaniak or IONOS. The page gives you the server address and the
+username to copy, and opens the right part of Thunderbird. You type your password in Thunderbird, which does the
+syncing: Malimbe never sees it. IONOS describes this for its Mail Business mailboxes.
 
 ### Extras
 
@@ -79,7 +86,7 @@ Claude Code ── tbmail.py ──▶ index on your computer ◀── Thunderb
 ```
 
 The add-on uses only Thunderbird's official APIs. It doesn't have the permission to send or permanently delete
-mail. Thunderbird asks you separately before readable emails or the assistant get the permissions they need.
+mail. Thunderbird asks you separately before the assistant gets the permissions it needs.
 
 The theme is a separate add-on with only colours and a stylesheet. A Thunderbird update can change how parts of it look.
 

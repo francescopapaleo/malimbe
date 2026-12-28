@@ -7,6 +7,12 @@ Malimbe has no server. Its authors receive no data, and it has no statistics, ad
 These work entirely inside Thunderbird. Mentions reads your address books to suggest contacts. Moving a
 conversation reads message headers to find its messages. Nothing leaves Thunderbird.
 
+## Connecting calendars and contacts
+
+This page shows your email addresses, so that you can copy the right one, and your provider's server address. Malimbe
+doesn't contact the provider and never sees your password: you enter it in Thunderbird, which does the syncing. The
+provider's own pages open in your browser, only when you click.
+
 ## The assistant
 
 It's off until you turn it on in the settings and accept Thunderbird's permission prompt.

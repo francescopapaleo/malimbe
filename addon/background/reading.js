@@ -1,13 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Readable emails: one font and size for the messages you receive.
+const STYLE = { file: "/reading/mail.css" };
 let registered = null;
 
+// Registering only affects emails opened later: this changes the ones that are open already.
+async function openEmails(change) {
+  for (const tab of await messenger.tabs.query({})) {
+    if (!["mail", "messageDisplay"].includes(tab.type)) continue;
+    await messenger.tabs[change](tab.id, STYLE).catch(() => {}); // no email in this tab
+  }
+}
+
 export async function setReading(on) {
-  const allowed = await messenger.permissions.contains({ permissions: ["messagesModify"] });
-  if (on && allowed && !registered) {
-    registered = await messenger.messageDisplayScripts.register({ css: [{ file: "/reading/mail.css" }] });
-  } else if (!(on && allowed) && registered) {
+  if (on && !registered) {
+    registered = await messenger.messageDisplayScripts.register({ css: [STYLE] });
+    await openEmails("insertCSS");
+  } else if (!on && registered) {
     await registered.unregister();
     registered = null;
+    await openEmails("removeCSS");
   }
 }
