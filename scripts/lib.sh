@@ -110,6 +110,32 @@ fetch_store_addon() {
   printf '%s\n' "$out"
 }
 
+# tb_version PROFILE: print the Thunderbird version that last opened this profile (e.g. 162.0), if known.
+tb_version() {
+  [ ! -f "$1/compatibility.ini" ] || tr -d '\r' < "$1/compatibility.ini" | sed -n 's/^LastVersion=\([0-9][0-9.]*\).*/\1/p'
+}
+
+# addon_max_version XPI: print the newest Thunderbird version the file says it supports, if it sets one.
+addon_max_version() {
+  unzip -p "$1" manifest.json 2>/dev/null | tr -d '\r\n' |
+    sed -n 's/.*"strict_max_version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p'
+}
+
+# version_over VERSION MAX: true if VERSION is newer than MAX. MAX can be like 160.0, 160.* or 160.0a1
+# (a pre-release: 160.0 itself is newer). An empty VERSION or MAX is never over.
+version_over() {
+  [ -n "$1" ] && [ -n "$2" ] || return 1
+  awk -v v="$1" -v m="$2" 'BEGIN {
+    n = split(v, a, "."); k = split(m, b, "."); if (k > n) n = k
+    for (i = 1; i <= n; i++) {
+      if (b[i] == "*") exit 1
+      if (a[i] + 0 != b[i] + 0) exit !(a[i] + 0 > b[i] + 0)
+      if (b[i] ~ /[a-z]/) exit 0
+    }
+    exit 1
+  }'
+}
+
 all_modules() {
   local d
   for d in "$KIT_ROOT"/extras/*/; do

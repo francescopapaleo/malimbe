@@ -100,11 +100,12 @@ done
 # user enables them; updated ones keep their state and settings.
 MANUAL=""
 NEW_ADDONS=""
+TOO_OLD=""      # new add-ons whose file sets a limit below this Thunderbird's version
 manual_step() { MANUAL="$MANUAL$1
 "; }
 
 install_addons() {
-  local profile ext id src name xpi
+  local profile ext id src name xpi version
   [ -n "$(printf '%s' "$ADDON_LIST" | tr -d '[:space:]')" ] || return 0
   say "Thunderbird add-ons"
   if ! profile="$(tb_profile)"; then
@@ -116,6 +117,7 @@ install_addons() {
       profile=""
     fi
   fi
+  version="${profile:+$(tb_version "$profile")}"
   ext="${profile:+$profile/extensions}"
   [ -z "$ext" ] || mkdir -p "$ext"
 
@@ -131,6 +133,7 @@ install_addons() {
           cp "$xpi" "$ext/$id.xpi"
           echo "   $name: installed"
           NEW_ADDONS="$NEW_ADDONS, $name"
+          if version_over "$version" "$(addon_max_version "$xpi")"; then TOO_OLD="$TOO_OLD, $name"; fi
         else
           warn "Couldn't download $name from addons.thunderbird.net."
           manual_step "Search for \"$name\" and click Add to Thunderbird (https://addons.thunderbird.net/thunderbird/addon/${src#store:}/)"
@@ -160,6 +163,15 @@ if [ -n "$NEW_ADDONS" ]; then
   cat <<EOF
 Start Thunderbird. It asks you to confirm each add-on it finds for the first time
 (${NEW_ADDONS#, }). If you miss the prompt, turn them on in Tools → Add-ons and Themes.
+EOF
+fi
+# The add-ons site can raise an add-on's limit without a new file; Thunderbird learns it when it checks for updates.
+if [ -n "$TOO_OLD" ]; then
+  printf '\n\033[1;33mThunderbird may say these are incompatible: %s.\033[0m\n' "${TOO_OLD#, }"
+  cat <<EOF
+Their files were made for an older Thunderbird, but they may support yours by now. In Tools → Add-ons and Themes
+→ Extensions, click ⚙ → Check for Updates, then turn them on. If the warning stays after a restart, they don't
+support your version yet.
 EOF
 fi
 if [ -n "$MANUAL" ]; then

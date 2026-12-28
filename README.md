@@ -40,6 +40,9 @@ package or the version from thunderbird.net.
 `calendars` (subscriptions to `.ics` links). `./install.sh --list` describes them, and
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) gives their licences.
 
+If Thunderbird says one of them is incompatible, open *Tools → Add-ons and Themes → Extensions*, click
+*⚙ → Check for Updates*, then turn it on. If the warning stays after a restart, it doesn't support your version yet.
+
 ## Using the assistant
 
 Ask Claude Code in plain words:
