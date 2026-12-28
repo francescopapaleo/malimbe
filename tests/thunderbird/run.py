@@ -315,7 +315,7 @@ def connect_calendars_and_contacts(me):
             me.tb.until("Add Calendar…", "return document.getElementById('newCalendarSidebarButton')?.textContent.trim() === 'Add Calendar…';")
     me.tb.until("the address book", """const doc = document.getElementById("tabmail").selectedTab.browser?.contentDocument;
       const button = doc?.getElementById("booksPaneCreateBook");
-      if (button?.title !== "Add address book") return false;
+      if (doc?.readyState !== "complete" || button?.title !== "Add address book") return false;  // it works once loaded
       button.click();
       return true;""")
     me.tb.until("Add remote Address Book", """const texts = (root) => [...root.querySelectorAll("*")].flatMap((x) =>
