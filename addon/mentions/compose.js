@@ -132,6 +132,7 @@
     const c = state.items[state.index];
     insertMention(c);
     close();
+    lastSent = null; // a new recipient: report the mentions again, even if this one is deleted at once
     scheduleSync();
     try {
       await browser.runtime.sendMessage({ type: "add", name: c.name, email: c.email });

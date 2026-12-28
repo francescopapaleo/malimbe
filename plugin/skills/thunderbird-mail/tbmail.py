@@ -190,7 +190,7 @@ def parse_date(msg, fallback=0):
 
 
 def is_expunged(raw_head):
-    m = re.search(rb"\nX-Mozilla-Status: ([0-9a-fA-F]{4})", raw_head)
+    m = re.search(rb"(?:\A|\n)X-Mozilla-Status: ([0-9a-fA-F]{4})", raw_head)
     return bool(m and int(m.group(1), 16) & 0x0008)
 
 
@@ -202,7 +202,7 @@ def db():
     PRAGMA journal_mode=WAL;
     CREATE TABLE IF NOT EXISTS folders(path TEXT PRIMARY KEY, account TEXT, name TEXT, size INTEGER,
         head TEXT, last_start INTEGER, count INTEGER DEFAULT 0, updated INTEGER);
-    CREATE TABLE IF NOT EXISTS msgs(id INTEGER PRIMARY KEY, path TEXT, folder TEXT, account TEXT,
+    CREATE TABLE IF NOT EXISTS msgs(id INTEGER PRIMARY KEY AUTOINCREMENT, path TEXT, folder TEXT, account TEXT,
         offset INTEGER, length INTEGER, message_id TEXT, in_reply_to TEXT, refs TEXT, date INTEGER,
         from_ TEXT, to_ TEXT, cc TEXT, subject TEXT, attachments TEXT, preview TEXT);
     CREATE INDEX IF NOT EXISTS msgs_path ON msgs(path, offset);
@@ -214,9 +214,10 @@ def db():
     return c
 
 
-def head_hash(path):
+def head_hash(path, size):
+    """Tells whether the start of a file changed. size: the size of the file when it was indexed."""
     with open(path, "rb") as f:
-        return hashlib.sha1(f.read(4096)).hexdigest()
+        return hashlib.sha1(f.read(min(size, 4096))).hexdigest()
 
 
 def delete_from(c, path, offset=0):
@@ -235,18 +236,20 @@ def index_folder(c, path, account, name, verbose=False):
         delete_from(c, path)
         c.execute("REPLACE INTO folders VALUES(?,?,?,?,?,?,?,?)", (path, account, name, 0, "", 0, 0, int(time.time())))
         return 0
-    hh = head_hash(path)
+    hh = head_hash(path, size)
     start = 0
     if row:
         old_size, old_head, last_start = row
         if old_size == size and old_head == hh:
             return 0
-        ok = old_head == hh and size >= old_size
+        ok = size >= old_size and old_head == head_hash(path, old_size)
         if ok:
             with open(path, "rb") as f:
                 f.seek(last_start)
                 ok = f.read(7) == b"From - "
         start = last_start if ok else 0
+    # A message keeps its id when it is indexed again, and an id is never given to another message.
+    ids = dict(c.execute("SELECT message_id, id FROM msgs WHERE path=? AND offset>=? AND message_id<>''", (path, start)))
     delete_from(c, path, start)
     added, last = 0, start
     with open(path, "rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as mm:
@@ -271,8 +274,9 @@ def index_folder(c, path, account, name, verbose=False):
             vals = (path, name, account, s, e - s, hdr(msg, "Message-ID"), hdr(msg, "In-Reply-To"), refs,
                     parse_date(msg), hdr(msg, "From"), hdr(msg, "To"), hdr(msg, "Cc"), hdr(msg, "Subject"),
                     "\n".join(atts), re.sub(r"[\s\u034f\u200b-\u200d\u00ad\ufeff]+", " ", body[:400]).strip()[:300])
-            cur = c.execute("INSERT INTO msgs(path,folder,account,offset,length,message_id,in_reply_to,refs,date,"
-                            "from_,to_,cc,subject,attachments,preview) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", vals)
+            cur = c.execute("INSERT INTO msgs(id,path,folder,account,offset,length,message_id,in_reply_to,refs,date,"
+                            "from_,to_,cc,subject,attachments,preview) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                            (ids.pop(vals[5], None), *vals))
             c.execute("INSERT INTO fts(rowid,subject,from_,to_,body,attachments) VALUES(?,?,?,?,?,?)",
                       (cur.lastrowid, vals[12], vals[9], vals[10] + " " + vals[11], body[:BODY_LIMIT], vals[13]))
             added += 1

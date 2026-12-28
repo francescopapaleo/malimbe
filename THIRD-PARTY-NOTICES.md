@@ -20,6 +20,8 @@ repository or its releases, and each keeps its own licence.
 Licences checked on 25 December 2026, on each add-on's store listing and in LanguageTool's Homebrew formula.
 Don't add any of these files to the repository or to a release.
 
+The `conversations-style` extra is Malimbe's own stylesheet, and contains none of that add-on's code.
+
 ## Needed for the assistant
 
 Claude Code is Anthropic's software, under Anthropic's own terms. You install it yourself.

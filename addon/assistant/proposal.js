@@ -74,16 +74,6 @@ async function destination({ id, name, root }) {
   return created.get(key);
 }
 
-async function moveMessages(ids, folderId) {
-  try {
-    await messenger.messages.move(ids, folderId, { isUserAction: true }); // can be undone
-  } catch (e) {
-    // Older versions of Thunderbird refuse the option before moving anything.
-    if (!/isUserAction|Incorrect argument types/.test(String(e && e.message))) throw e;
-    await messenger.messages.move(ids, folderId);
-  }
-}
-
 async function moveTicked() {
   if (busy) return;
   busy = true;
@@ -96,7 +86,8 @@ async function moveTicked() {
     const { to, messages } = row.data;
     let result = "moved";
     try {
-      await moveMessages(messages.map((m) => m.id), await destination(to));
+      const ids = messages.map((m) => m.id);
+      await messenger.messages.move(ids, await destination(to), { isUserAction: true }); // can be undone
       moved += messages.length;
       finish(row, result, `${plural(messages.length, "message")} moved to ${to.name}.`);
     } catch (e) {

@@ -42,8 +42,8 @@ otherwise your system's font. For more room, try *View → Density → Relaxed* 
 
 ### Extras
 
-`./install.sh --with NAME...` also sets up other people's free tools, downloaded from their official sources:
-`send-later`, `conversations` (Thunderbird Conversations), `languagetool` (a grammar server on your computer) and
+`./install.sh --with NAME...` also sets up these free tools. Other people's are downloaded from their official sources:
+`send-later`, `conversations` (Thunderbird Conversations), `conversations-style` (our clearer look for it), `languagetool` (a grammar server on your computer) and
 `calendars` (subscriptions to `.ics` links). `./install.sh --list` describes them, and
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) gives their licences.
 

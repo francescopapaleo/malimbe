@@ -1,0 +1,92 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Thunderbird Conversations: clearer subject and sender lines, and one card per email. A user stylesheet, limited
+   to that add-on's own page: it doesn't touch the rest of Thunderbird or the text of emails.
+   Sizes are in rem so that they follow View > Font Size. Parts of this page are web
+   components, so each selector has to stay within one of them. */
+@-moz-document url-prefix("chrome://conversations/") {
+  @media not ((prefers-contrast) or (forced-colors)) {
+    :root {
+      --malimbe-font: Inter, -apple-system, system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+      --email-address-dull-color: light-dark(#6B6F75, #A9ADB2) !important;
+      --dull-foreground-color: light-dark(#5F6368, #A9ADB2) !important;
+      --border-color: light-dark(#E2E2E2, #55585C) !important;
+      --malimbe-page: light-dark(#F3F4F6, #1D1F21);
+    }
+    body,
+    button {
+      font-family: var(--malimbe-font) !important;
+    }
+    body {
+      font-size: 1.25rem !important;
+      background-color: var(--malimbe-page) !important;
+    }
+
+    /* Subject: on the page itself, without a bar of its own. */
+    .conversationHeaderWrapper {
+      box-shadow: none !important;
+    }
+    .conversationHeader {
+      align-items: center !important;
+      padding: 10px 14px 6px !important;
+      border-bottom: 0 !important;
+      background-color: var(--malimbe-page) !important;
+      color: var(--application-foreground-color) !important;
+    }
+    .subject:not(text-box) {
+      font-size: 1.35rem !important;
+      font-weight: 600 !important;
+    }
+
+    /* One card per email, set apart by its background instead of an outline. */
+    #messageList {
+      margin-top: 4px !important;
+    }
+    .message {
+      margin: 0 12px 10px !important;
+      border-color: transparent !important;
+      border-radius: 12px !important;
+      background-color: var(--application-background-color) !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+    }
+    .message:focus {
+      border-color: light-dark(#1565C0, #90CAF9) !important;
+    }
+    .messageHeader {
+      padding-inline: 14px !important;
+    }
+    .messageHeader:not(.expanded) {
+      margin-bottom: 0 !important;
+      padding-block: 2px !important;
+    }
+    .message .messageBody {
+      padding-inline: 14px !important;
+    }
+
+    /* Sender in bold, the preview in normal text, the date small and grey. */
+    .author {
+      font-weight: 600 !important;
+      margin-inline: 0.3rem 0.6rem !important;
+    }
+    .snippet {
+      color: light-dark(#33373C, #D5D8DB) !important;
+    }
+    .messageHeader [slot="date"] {
+      font-size: 1.1rem !important;
+      color: var(--email-address-dull-color) !important;
+    }
+    /* Closed emails show only the name. Open ones keep the address, so that you can check who
+       really wrote. The variable carries the choice into the web component. */
+    .messageHeader:not(.expanded) contact-label {
+      --malimbe-address: none;
+    }
+    .smallEmail {
+      display: var(--malimbe-address, inline) !important;
+    }
+
+    /* The "In <folder>" label: a grey tag instead of a dark blue one. */
+    .tags.special-tags li {
+      background-color: light-dark(#ECEEF0, #4A4D52) !important;
+      color: light-dark(#4A4E54, #E3E5E7) !important;
+    }
+  }
+}

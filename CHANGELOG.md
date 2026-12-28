@@ -6,3 +6,5 @@ First public version: @mentions, Move Conversation To, readable emails, a theme,
 Claude Code. Needs Thunderbird 153 or newer, on macOS or Linux.
 
 The installer tells you what to do when an extra's file is marked for an older Thunderbird than yours.
+
+The extras include `conversations-style`, a clearer look for the Thunderbird Conversations add-on.

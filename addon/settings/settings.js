@@ -6,12 +6,16 @@ const DISPLAY = { permissions: ["messagesModify"] };
 const NEEDED = { permissions: ["nativeMessaging", "sensitiveDataUpload"] };
 const $ = (id) => document.getElementById(id);
 
+// Shows whether the helper is connected, and looks again while it isn't: it can take a moment to start.
+let statusTimer = null;
 async function showStatus() {
+  clearTimeout(statusTimer);
   const { assistant } = await getSettings();
   const connected = assistant && (await messenger.runtime.sendMessage({ type: "assistant-status" }));
   $("status").textContent = !assistant ? "" : connected
     ? "Connected to the local helper."
     : "The local helper isn't connected. Run the Malimbe installer, then restart Thunderbird.";
+  if (assistant && !connected) statusTimer = setTimeout(showStatus, 2000);
 }
 
 async function load() {

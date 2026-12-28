@@ -46,7 +46,7 @@ export async function findConversation(selected) {
 
   async function linksOf(m) {
     if (!links.has(m.id)) {
-      const { headers = {} } = await messenger.messages.getFull(m.id);
+      const headers = await messenger.messages.getHeaders(m.id);
       links.set(m.id, [m.headerMessageId, ...idsIn(headers.references), ...idsIn(headers["in-reply-to"])]);
     }
     return links.get(m.id);
@@ -97,12 +97,6 @@ export async function moveConversation(selected, folderId) {
     .filter((m) => !inSent(m) && (!m.folder || m.folder.id !== folderId))
     .map((m) => m.id);
   if (!ids.length) return 0;
-  try {
-    await messenger.messages.move(ids, folderId, { isUserAction: true }); // can be undone
-  } catch (e) {
-    // Older versions of Thunderbird refuse the option before moving anything.
-    if (!/isUserAction|Incorrect argument types/.test(String(e && e.message))) throw e;
-    await messenger.messages.move(ids, folderId);
-  }
+  await messenger.messages.move(ids, folderId, { isUserAction: true }); // can be undone
   return ids.length;
 }
