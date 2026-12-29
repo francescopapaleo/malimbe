@@ -3,7 +3,7 @@
 A Thunderbird add-on and its theme. Read `README.md` and `CONTRIBUTING.md`
 for the layout, the rules and how to release.
 
-- Treat this repository as public (it stays private until the first release): no real names, emails, company names,
+- This repository is public: no real names, emails, company names,
   internal links or secrets, in files or commits.
 - No AI features here, and mail never leaves Thunderbird. Projects that add them build on Malimbe with `--module`.
 - The add-on must never send mail or move it without the user's click. `tests/test_safety.py` guards this.
