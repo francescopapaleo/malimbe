@@ -2,27 +2,22 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Checks the packaged add-ons against the rules of addons.thunderbird.net (see STORE.md). Run by scripts/check.sh.
 
-Builds them without the chat, as a release does, and reads the .xpi files.
+Builds them as a release does, and reads the .xpi files.
 """
 import json, os, re, shutil, subprocess, tempfile, zipfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 # What shows that a permission is used. A permission missing here fails the test: only ask for what's needed.
 USED_BY = {
-    "accountsFolders": r"messenger\.folders\.create\(",
     "accountsRead": r"messenger\.accounts\.list\(",
     "addressBooks": r"messenger\.contacts\.",
     "compose": r"messenger\.composeScripts\.",
-    "compose.save": r"messenger\.compose\.saveMessage\(",
     "menus": r"messenger\.menus\.create\(",
     "messagesModify": r"messenger\.messageDisplayScripts\.",
     "messagesMove": r"messenger\.messages\.move\(",
     "messagesRead": r"messenger\.messages\.getHeaders\(",
-    "nativeMessaging": r"messenger\.runtime\.connectNative\(",
     "notifications": r"messenger\.notifications\.create\(",
     "storage": r"messenger\.storage\.local\.",
-    # Required by the store when mail can reach a third party. No API needs it: the consent does.
-    "sensitiveDataUpload": r'permissions: \["nativeMessaging", "sensitiveDataUpload"\]',
 }
 UNSAFE = {
     "remote code": r"""(?:src|href)=["'](?:https?:)?//|import\(|importScripts|@import|url\(\s*["']?(?:https?:)?//""",
@@ -59,10 +54,10 @@ def references(name, text):
 
 
 packages = build()
-assert set(packages) == {"main@malimbe", "theme@malimbe"}, "the IDs never change, and the chat is left out"
+assert set(packages) == {"main@malimbe", "theme@malimbe"}, "the IDs never change"
 for files in packages.values():
     manifest = json.loads(files["manifest.json"])
-    assert not re.search("thunderbird|mozilla|firefox|claude|anthropic", manifest["name"], re.I), "no trademark in the name"
+    assert not re.search("thunderbird|mozilla|firefox", manifest["name"], re.I), "no trademark in the name"
     assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"]) and len(manifest["description"]) <= 250
     assert "update_url" not in manifest["browser_specific_settings"]["gecko"], "the store updates it"
     used, todo = {"LICENSE"}, ["manifest.json"]
@@ -84,7 +79,7 @@ for files in packages.values():
 main = packages["main@malimbe"]
 manifest = json.loads(main["manifest.json"])
 code = "\n".join(text for name, text in main.items() if name.endswith(".js"))
-asked = manifest["permissions"] + manifest["optional_permissions"]
+asked = manifest["permissions"]
 for permission in asked:
     assert permission in USED_BY, f"explain what {permission} is for"
     assert re.search(USED_BY[permission], code), f"{permission} is never used"
@@ -92,12 +87,4 @@ assert "experiment_apis" not in manifest
 for permission in asked:
     assert f"`{permission}`" in read("STORE.md"), f"{permission} isn't explained in STORE.md"
 
-# Consent: off by default, says what is shared and with whom, can be refused and withdrawn.
-page, script = main["settings/settings.html"], main["settings/settings.js"]
-for text in ('id="consent" hidden', "What is shared", "Anthropic", 'id="agree"', 'id="cancel"'):
-    assert text in page, text
-assert "permissions.remove(NEEDED)" in script
-privacy = read("PRIVACY.md")
-for text in ("native messaging", "Anthropic", "Turning it off"):
-    assert text in privacy, f"PRIVACY.md: {text}"
 print("store rules: all tests passed")

@@ -22,7 +22,7 @@ jobs:
       - name: No placeholders left
         run: "! grep -rnE '@(OWNER|REPO)@' --exclude-dir=.git --exclude=release.yml ."
       - name: Build add-ons
-        run: NO_CHAT=1 ./scripts/build.sh
+        run: ./scripts/build.sh
       - name: Release notes from CHANGELOG.md
         run: |
           awk -v tag="$GITHUB_REF_NAME" '/^## /{on=($2==tag);next} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"

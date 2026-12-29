@@ -1,31 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { getSettings } from "../background/settings.js";
 
-// Thunderbird shows its own prompt for these, when the assistant is turned on.
-const NEEDED = { permissions: ["nativeMessaging", "sensitiveDataUpload"] };
 const $ = (id) => document.getElementById(id);
-
-// Shows whether the helper is connected, and looks again while it isn't: it can take a moment to start.
-let statusTimer = null;
-async function showStatus() {
-  clearTimeout(statusTimer);
-  const { assistant } = await getSettings();
-  const connected = assistant && (await messenger.runtime.sendMessage({ type: "assistant-status" }));
-  $("status").textContent = !assistant ? "" : connected
-    ? "Connected to the local helper."
-    : "The local helper isn't connected. Run the Malimbe installer, then restart Thunderbird.";
-  if (assistant && !connected) statusTimer = setTimeout(showStatus, 2000);
-}
 
 async function load() {
   const settings = await getSettings();
-  if (settings.assistant && !(await messenger.permissions.contains(NEEDED))) {
-    settings.assistant = false; // the permission was taken back in the add-ons manager
-    await messenger.storage.local.set({ assistant: false });
-  }
-  for (const id of ["mentions", "moveMenu", "reading", "assistant"]) $(id).checked = settings[id];
+  for (const id of ["mentions", "moveMenu", "reading"]) $(id).checked = settings[id];
   for (const input of document.querySelectorAll("input[name=field]")) input.checked = input.value === settings.field;
-  showStatus();
 }
 
 for (const id of ["mentions", "moveMenu", "reading"]) {
@@ -34,30 +15,5 @@ for (const id of ["mentions", "moveMenu", "reading"]) {
 for (const input of document.querySelectorAll("input[name=field]")) {
   input.addEventListener("change", () => messenger.storage.local.set({ field: input.value }));
 }
-
-$("assistant").addEventListener("change", async () => {
-  if ($("assistant").checked) {
-    $("assistant").checked = false; // on only once the user agrees below
-    $("consent").hidden = false;
-    $("agree").focus();
-    return;
-  }
-  await messenger.storage.local.set({ assistant: false });
-  await messenger.permissions.remove(NEEDED);
-  showStatus();
-});
-
-$("agree").addEventListener("click", async () => {
-  if (!(await messenger.permissions.request(NEEDED))) return;
-  await messenger.storage.local.set({ assistant: true });
-  $("consent").hidden = true;
-  $("assistant").checked = true;
-  setTimeout(showStatus, 1500);
-});
-
-$("cancel").addEventListener("click", () => {
-  $("consent").hidden = true;
-  $("assistant").focus();
-});
 
 load();

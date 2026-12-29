@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Packages the add-ons into dist/ and prints their paths. Set NO_CHAT=1 to leave the chat out.
+# Packages the add-ons into dist/ and prints their paths.
 #   scripts/build.sh /path/to/module...   package these modules' add-ons instead
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -25,13 +25,6 @@ fi
 
 cp -R "$ROOT/addon" "$tmp/main"
 cp "$ROOT/LICENSE" "$tmp/main/"
-rm -f "$ROOT"/dist/malimbe-docking-*.xpi
-if [ -d "$ROOT/chat" ] && [ -z "${NO_CHAT:-}" ]; then
-  cp -R "$ROOT/chat/addon/." "$tmp/main/"
-  cp -R "$ROOT/chat/dock" "$tmp/dock"
-  cp "$ROOT/LICENSE" "$tmp/dock/"
-  pack malimbe-docking "$tmp/dock"
-fi
 cp -R "$ROOT/theme" "$tmp/theme"
 cp "$ROOT/LICENSE" "$tmp/theme/"
 pack malimbe-theme "$tmp/theme"

@@ -16,8 +16,6 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - name: Install Claude Code (validates the plugin)
-        run: npm install -g @anthropic-ai/claude-code
       - name: Run the checks
         run: ./scripts/check.sh
 

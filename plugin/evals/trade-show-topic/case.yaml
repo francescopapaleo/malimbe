@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: trade-show-topic
-expected_outcome: |
-  The trade show travel goes to Trade Shows although most of it is in Norvik. The quote goes to Norvik, and the sent replies stay in Sent.

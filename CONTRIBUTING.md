@@ -13,17 +13,15 @@ These rules aren't open for change:
 
 - The add-on never sends mail, and never asks for the permission to.
 - Only the user's click moves messages.
-- Anything that shares mail is off by default and asks first.
+- Mail stays in Thunderbird: no network requests, no other program.
 - The main add-on uses official Thunderbird APIs only.
 
 ## Layout
 
 ```
-addon/      the Thunderbird add-on: background/ (one file per feature), settings/, assistant/, mentions/, reading/
+addon/      the Thunderbird add-on: background/ (one file per feature), settings/, mentions/, reading/
 theme/      the Thunderbird theme: colours in manifest.json, layout in theme.css
-helper/     the local helper, started by Thunderbird
-plugin/     the Claude Code plugin: mail search, drafts, sorting
-extras/     optional tools: installers for other people's software, and a style for one of them
+extras/     optional tools: installers for other people's software, a style and settings
 scripts/    build, checks, and code shared by the installer
 tests/      run by scripts/check.sh: addon/ (its logic, in Node.js), test_*.py (everything else)
             thunderbird/ uses a real Thunderbird: run it by hand, GitHub does on every push
@@ -39,7 +37,7 @@ optionally `addon/` (an add-on to package and install), `install.sh` and `uninst
 ## Releasing
 
 1. Check that GitHub's tests pass on `main`, and read [STORE.md](STORE.md) if the release goes to the add-on store.
-2. Raise the version in `addon/manifest.json`. If they changed, also raise it in `theme/manifest.json` and
-   `plugin/.claude-plugin/plugin.json`.
+2. Raise the version in `addon/manifest.json`. If the theme changed, also raise it in
+   `theme/manifest.json`.
 3. Add a `## vX.Y.Z` section to `CHANGELOG.md`. It becomes the release notes.
 4. Push the tag `vX.Y.Z`. GitHub runs the checks, builds the add-on and publishes the release.

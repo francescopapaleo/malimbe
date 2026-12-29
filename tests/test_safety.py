@@ -12,11 +12,10 @@ def read(path):
 
 
 manifest = json.loads(read("addon/manifest.json"))
-always, optional = set(manifest["permissions"]), set(manifest["optional_permissions"])
-assert not {"compose.send", "messagesDelete", "messagesModifyPermanent", "<all_urls>"} & (always | optional), "can't send or delete"
-assert not {"nativeMessaging", "sensitiveDataUpload"} & always, "asked for when the assistant is turned on"
+asked = set(manifest["permissions"])
+assert not {"compose.send", "messagesDelete", "messagesModifyPermanent", "<all_urls>"} & asked, "can't send or delete"
+assert not {"nativeMessaging", "sensitiveDataUpload"} & asked and "optional_permissions" not in manifest, "mail stays in Thunderbird"
 assert "experiment_apis" not in manifest, "the main add-on uses official APIs only"
-assert re.search(r"\n  assistant: false,", read("addon/background/settings.js")), "the assistant is off by default"
 
 UNSAFE = r"https?://|\bfetch\(|XMLHttpRequest|WebSocket|\beval\(|innerHTML\s*="
 for folder, _, files in os.walk(os.path.join(ROOT, "addon")):
@@ -31,6 +30,4 @@ assert not re.search(r"url\(|@import", read("theme/theme.css")), "the theme load
 oldest = manifest["browser_specific_settings"]["gecko"]["strict_min_version"]
 assert f'version: ["{oldest}esr", "latest"]' in read(".github/workflows/check.yml"), "GitHub tests the oldest version we support"
 
-commands = set(re.findall(r'case "(\w+)"', read("addon/background/assistant.js")))
-assert commands == {"ping", "reply", "forward", "new", "propose_moves", "moves_status"}, commands
 print("safety: all tests passed")
