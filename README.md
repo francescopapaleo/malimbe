@@ -29,8 +29,7 @@ cd malimbe
 ### Theme
 
 Choose it in *Tools → Add-ons and Themes → Themes*. It uses the Open Sans font if it's installed on your computer,
-otherwise your system's font. For larger text and
-more room, add the `reading-defaults` extra, or use *View → Font Size* and *View → Density → Relaxed*.
+otherwise your system's font. For larger text and more room, add the `reading-defaults` extra, or use *View → Font Size* and *View → Density → Relaxed*.
 
 ### Extras
 

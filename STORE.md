@@ -4,6 +4,8 @@ How Malimbe follows the rules of Thunderbird's add-on store, and what to send wi
 28 December 2026: the [review policy](https://thunderbird.github.io/atn-review-policy/) and the
 [reviewer guide](https://addons-reviewer-guide.thunderbird.net/add-on-review-guide). Read them again before submitting.
 
+Status: 0.1.0 came out on GitHub on 29 December 2026, and isn't in the store yet. It is being used with real mail first.
+
 `tests/test_store.py` checks what can be checked on the packaged files, every time `scripts/check.sh` runs.
 
 ## The rules, for every change
