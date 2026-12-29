@@ -6,20 +6,6 @@ say()  { printf '\033[1m==> %s\033[0m\n' "$*"; }
 warn() { printf '\033[33mWarning:\033[0m %s\n' "$*" >&2; }
 die()  { printf '\033[31mError:\033[0m %s\n' "$*" >&2; exit 1; }
 
-# kit_python: print the absolute path of a Python 3.9+ whose SQLite supports
-# FTS5 with contentless_delete (SQLite 3.43+). Honours $KIT_PYTHON.
-kit_python() {
-  local cmd="${KIT_PYTHON:-python3}" py
-  command -v "$cmd" >/dev/null 2>&1 || die "python3 not found. Install Python 3.9 or newer, or pass --python."
-  py="$("$cmd" -c 'import sys; print(sys.executable)')"
-  "$py" - <<'EOF' || die "Python at $py is too old or its SQLite lacks FTS5 with contentless_delete (needs SQLite 3.43+). Install a recent Python (Homebrew or python.org) and pass --python."
-import sys, sqlite3
-assert sys.version_info >= (3, 9)
-sqlite3.connect(":memory:").execute("CREATE VIRTUAL TABLE t USING fts5(a, content='', contentless_delete=1)")
-EOF
-  printf '%s\n' "$py"
-}
-
 # Reads extras/<name>/module.conf in a subshell-safe way: sets MOD_* variables.
 load_module_conf() {
   local dir="$1"
@@ -36,7 +22,7 @@ load_module_conf() {
 
 # module_addons DIR: print one line per Thunderbird add-on the module installs,
 # as "id|source|name". source is a local .xpi path (the module's own add-on,
-# packaged by build-xpi.sh) or "store:<slug>" for one from addons.thunderbird.net.
+# packaged by build.sh) or "store:<slug>" for one from addons.thunderbird.net.
 # Call load_module_conf first.
 module_addons() {
   local dir="$1" slug id name

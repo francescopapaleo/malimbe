@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Malimbe",
-  "description": "@mentions, moving whole conversations, readable emails, and drafts prepared by the Claude Code on your computer. It can't send mail by itself.",
+  "description": "@mentions, moving whole conversations, and readable emails. Everything stays inside Thunderbird.",
   "version": "0.1.0",
   "author": "Francesco Papaleo",
   "homepage_url": "https://github.com/francescopapaleo/malimbe",
@@ -13,8 +13,7 @@
   "browser_action": { "default_title": "Malimbe", "default_icon": "images/icon.svg" },
   "options_ui": { "page": "settings/settings.html", "open_in_tab": true },
   "permissions": [
-    "accountsFolders", "accountsRead", "addressBooks", "compose", "compose.save", "menus", "messagesModify",
-    "messagesMove", "messagesRead", "notifications", "storage"
-  ],
-  "optional_permissions": ["nativeMessaging", "sensitiveDataUpload"]
+    "accountsRead", "addressBooks", "compose", "menus", "messagesModify", "messagesMove", "messagesRead",
+    "notifications", "storage"
+  ]
 }

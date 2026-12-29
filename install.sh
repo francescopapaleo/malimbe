@@ -2,15 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Malimbe installer (macOS and Linux). Run it again to update.
 #
-#   ./install.sh                    install Malimbe: the add-on, its theme and the local helper
+#   ./install.sh                    install Malimbe: the add-on and its theme
 #   ./install.sh --with EXTRA...    also install these extras (e.g. --with send-later languagetool)
-#   ./install.sh --no-assistant     only the add-on and theme: no helper, nothing that works with Claude Code
 #   ./install.sh --list             list the extras
 #
-# Options: --docking                    also install the docking add-on, if this copy includes the chat
-#          --module /path/to/module   also install a module kept outside this folder (see CONTRIBUTING.md)
-#          --no-plugin-steps          don't explain how to add the Claude Code plugin
-#          --python /path/to/python3    Python used by the helper
+# Options: --module /path/to/module   also install a module kept outside this folder (see CONTRIBUTING.md)
 #          --profile /path/to/profile   Thunderbird profile (default: the one Thunderbird opens)
 set -euo pipefail
 
@@ -19,17 +15,13 @@ KIT_DIST="$KIT_ROOT/dist"
 KIT_OS="$(uname -s)"
 export KIT_ROOT KIT_DIST KIT_OS
 . "$KIT_ROOT/scripts/lib.sh"
-. "$KIT_ROOT/scripts/paths.sh"
 
 case "$KIT_OS" in Darwin|Linux) ;; *) die "Unsupported system: $KIT_OS (macOS and Linux only)." ;; esac
 
-EXTRA_DIRS=() ASSISTANT=1 DOCKING=0 PLUGIN_STEPS=1
+EXTRA_DIRS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --with) [ $# -gt 1 ] || die "Name the extras after --with (see --list)." ;;
-    --no-assistant) ASSISTANT=0 ;;
-    --docking) DOCKING=1 ;;
-    --no-plugin-steps) PLUGIN_STEPS=0 ;;
     --module) [ -f "${2:-}/module.conf" ] || die "No module.conf in: ${2:-}"
               EXTRA_DIRS+=("$(cd "$2" && pwd)"); shift ;;
     --list)
@@ -40,10 +32,9 @@ while [ $# -gt 0 ]; do
         printf '%s\n' "$MOD_DESCRIPTION" | fold -s -w 80 | sed 's/^/                  /'
       done
       exit 0 ;;
-    --python) export KIT_PYTHON="${2:-}"; shift ;;
     --profile) [ -d "${2:-}" ] || die "No such profile folder: ${2:-}"
                export KIT_TB_PROFILE="$(cd "$2" && pwd)"; shift ;;
-    -h|--help) sed -n '3,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '3,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) die "Unknown option: $1 (see --help)" ;;
     *) [ -f "$KIT_ROOT/extras/$1/module.conf" ] || die "Unknown extra: $1 (see --list)"
        EXTRA_DIRS+=("$KIT_ROOT/extras/$1") ;;
@@ -58,31 +49,6 @@ built="$("$KIT_ROOT/scripts/build.sh")"
 ADDON_LIST="main@malimbe|$(printf '%s\n' "$built" | grep '/malimbe-[0-9]')|Malimbe
 theme@malimbe|$(printf '%s\n' "$built" | grep '/malimbe-theme-')|Malimbe Theme
 "
-if [ "$DOCKING" = 1 ]; then
-  dock="$(printf '%s\n' "$built" | grep '/malimbe-docking-' || true)"
-  [ -n "$dock" ] || die "This copy of Malimbe doesn't include the chat, so there is nothing to dock."
-  ADDON_LIST="${ADDON_LIST}dock@malimbe|$dock|Malimbe Docking
-"
-fi
-
-if [ "$ASSISTANT" = 1 ] && PY="$(kit_python)"; then
-  mkdir -p "$HELPER_DIR"
-  { echo "#!$PY"; tail -n +2 "$KIT_ROOT/helper/bridge.py"; } > "$HELPER_DIR/bridge.py"
-  chmod 755 "$HELPER_DIR/bridge.py"
-  write_host malimbe_bridge bridge.py
-  if [ -f "$KIT_ROOT/chat/install.sh" ]; then . "$KIT_ROOT/chat/install.sh"; fi
-  echo "   Local helper installed in $HELPER_DIR"
-  if [ "$KIT_OS" = Linux ]; then
-    if { command -v snap >/dev/null 2>&1 && snap list thunderbird >/dev/null 2>&1; } ||
-       { command -v flatpak >/dev/null 2>&1 && flatpak info org.mozilla.Thunderbird >/dev/null 2>&1; }; then
-      warn "Thunderbird is a Snap or Flatpak here, which can block the helper. Use the distribution package or the thunderbird.net tarball."
-    fi
-  fi
-elif [ "$ASSISTANT" = 1 ]; then
-  ASSISTANT=0
-  warn "The assistant was left out. The rest of Malimbe works without it."
-fi
-
 # ---- extras
 for MODULE_DIR in ${EXTRA_DIRS[@]+"${EXTRA_DIRS[@]}"}; do
   MODULE_NAME="$(basename "$MODULE_DIR")"
@@ -181,14 +147,4 @@ if [ -n "$MANUAL" ]; then
   echo "In Thunderbird: Tools → Add-ons and Themes, then for each one:"
   printf '%s' "$MANUAL" | sed 's/^/  - /'
   echo "Or run ./install.sh again with Thunderbird closed."
-fi
-if [ "$ASSISTANT" = 1 ] && [ "$PLUGIN_STEPS" = 1 ]; then
-  cat <<EOF
-
-To work with Claude Code:
-  1. In Claude Code, add the plugin:
-       /plugin marketplace add $KIT_ROOT
-       /plugin install malimbe@malimbe
-  2. In Thunderbird, open the Malimbe settings and turn on the assistant.
-EOF
 fi

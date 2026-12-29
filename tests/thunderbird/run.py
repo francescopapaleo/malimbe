@@ -17,7 +17,7 @@ from marionette import Failure, Marionette
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(ROOT, "dist", "test-failure")
-TOOLS = os.path.join(ROOT, "plugin", "skills", "thunderbird-mail")
+INSTALL = [os.path.join(ROOT, "install.sh")]  # projects built on Malimbe can put their own here
 MAC = "/Applications/Thunderbird.app/Contents/MacOS/thunderbird"
 HOST = "mail.invalid"
 UNDO = "Meta" if sys.platform == "darwin" else "Control"
@@ -60,8 +60,8 @@ def prepare(home, port, env):
         open(os.path.join(mail, name), "w").close()
     with open(os.path.join(profile, "user.js"), "w") as f:
         f.writelines(f"user_pref({json.dumps(k)}, {json.dumps(v)});\n" for k, v in {**PREFS, "marionette.port": port}.items())
-    subprocess.run([os.path.join(ROOT, "install.sh"), "--no-plugin-steps", "--profile", profile], check=True, text=True,
-                   env={**env, "NO_CHAT": "1"}, stdin=subprocess.DEVNULL, capture_output=True)
+    subprocess.run([*INSTALL, "--profile", profile], check=True, text=True, env=env,
+                   stdin=subprocess.DEVNULL, capture_output=True)
     copy = os.path.join(home, "addon")
     shutil.copytree(os.path.join(ROOT, "addon"), copy)
     shutil.copy(os.path.join(HERE, "seed.js"), os.path.join(copy, "background"))
@@ -69,7 +69,7 @@ def prepare(home, port, env):
         f.write('<script type="module" src="seed.js"></script>\n')
     with open(os.path.join(copy, "manifest.json")) as f:
         manifest = json.load(f)
-    manifest["permissions"].append("messagesImport")  # to put the test messages in the folders
+    manifest["permissions"] += ["accountsFolders", "messagesImport"]  # for seed.js: test folders and messages
     with open(os.path.join(copy, "manifest.json"), "w") as f:
         json.dump(manifest, f)
     os.makedirs(os.path.join(profile, "extensions"), exist_ok=True)  # missing if your own Thunderbird is open
@@ -179,24 +179,6 @@ class Person:
           return [b.x, b.y];""")
         self.tb.click_at(left + x, top + y)
 
-    def allow(self):
-        """Accepts Thunderbird's own permission prompt."""
-        button = "document.querySelector('#notification-popup popupnotification .popup-notification-primary-button')"
-        self.tb.until("the permission prompt", f"return document.getElementById('notification-popup')?.state === 'open' && !!{button} && !{button}.disabled;")
-        time.sleep(0.6)  # Thunderbird ignores clicks on a prompt that has only just appeared
-        self.tb.js(f"{button}.click();")
-
-    def permissions(self):
-        return self.tb.js("""const { ExtensionPermissions } = ChromeUtils.importESModule("resource://gre/modules/ExtensionPermissions.sys.mjs");
-          return (await ExtensionPermissions.get("main@malimbe")).permissions.sort();""")
-
-    def tool(self, name, *args):
-        run = subprocess.run([sys.executable, "-B", os.path.join(TOOLS, name), *args], env=self.env, capture_output=True,
-                             text=True, timeout=30)
-        if run.returncode:
-            raise Failure(f"{name}: {run.stderr.strip()}")
-        return json.loads(run.stdout)
-
     def close_draft(self):
         """Closes the message window without saving."""
         self.tb.window("mail:3pane")
@@ -287,61 +269,6 @@ def readable_emails_and_turning_them_off(me):
     me.tb.until("one font size in an email opened later", font, "14px")
 
 
-def assistant_needs_consent(me):
-    me.open_tab("Malimbe Settings")
-    equal(me.page("return document.getElementById('assistant').checked;"), False, "off by default")
-    me.page_click("#assistant")
-    me.page_until("the consent", "return !document.getElementById('consent').hidden;")
-    equal(me.page("return document.getElementById('assistant').checked;"), False, "still off before the consent")
-    me.page_click("#cancel")
-    me.page_until("the consent to close", "return document.getElementById('consent').hidden;")
-    equal("nativeMessaging" in me.permissions(), False, "permission after Cancel")
-    me.page_click("#assistant")
-    me.page_click("#agree")
-    me.allow()
-    me.page_until("the helper", "return document.getElementById('status').textContent.startsWith('Connected');")
-    equal(me.tool("tbdraft.py", "ping")["bridge"], json.load(open(os.path.join(ROOT, "addon", "manifest.json")))["version"], "ping")
-
-
-def draft_opens_and_is_not_sent(me):
-    result = me.tool("tbdraft.py", "new", "--to", "zoe@acme.example", "--subject", "Report", "--body", "Hello Zoe")
-    equal(result["saved_to_drafts"], True, "saved")
-    if not me.tb.window("msgcompose"):
-        raise Failure("no message window")
-    equal(me.tb.js("return document.getElementById('msgSubject').value;"), "Report", "the subject")
-    me.close_draft()
-    equal(me.messages("Sent"), ["quote-2"], "Sent")
-
-
-def proposal_moves_only_what_is_ticked(me):
-    path = os.path.join(me.env["MALIMBE_CACHE"], "moves.json")
-    with open(path, "w") as f:
-        json.dump({"moves": [{"to": "Fairs", "title": "The fair", "ids": ["<fair@test.example>"]},
-                             {"to": "Acme", "title": "The other quote", "ids": ["<other@test.example>"]}]}, f)
-    equal(me.tool("tbmove.py", "propose", path)["waiting_for_approval"], True, "waiting")
-    me.open_tab("Proposed Moves")
-    me.page_until("both rows", "return document.querySelectorAll('.row').length === 2;")
-    equal(me.messages("Inbox"), ["fair", "html", "other"], "nothing moves before the click")
-    me.page_click("input[type=checkbox][aria-label='The other quote']")
-    me.page_until("one message", "return document.getElementById('move').textContent === 'Move 1 Message';")
-    me.page_click("#move")
-    me.expect("Fairs", "fair")
-    me.expect("Inbox", "html", "other")
-    me.page_until("the result", "return document.getElementById('status').textContent === '1 message moved.';")
-    results = [c["result"] for c in me.tool("tbmove.py", "status")["conversations"]]
-    equal(results, ["moved", "waiting"], "the status")
-
-
-def assistant_can_be_turned_off(me):
-    me.open_tab("Malimbe Settings")
-    me.page_click("#assistant")
-    end = time.time() + 10
-    while os.path.exists(os.path.join(me.env["MALIMBE_CACHE"], "bridge.sock")) or "nativeMessaging" in me.permissions():
-        if time.time() > end:
-            raise Failure("the helper or the permission is still there")
-        time.sleep(0.1)
-
-
 def theme_applies(me):
     me.open_folder("Inbox")
     state = me.tb.js("""const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
@@ -354,8 +281,7 @@ def theme_applies(me):
 
 
 TESTS = [move_conversation_from_the_menu_and_undo, move_to_a_recent_folder, mention_someone_by_typing,
-         readable_emails_and_turning_them_off, assistant_needs_consent, draft_opens_and_is_not_sent,
-         proposal_moves_only_what_is_ticked, assistant_can_be_turned_off, theme_applies]
+         readable_emails_and_turning_them_off, theme_applies]
 
 
 # ---- run --------------------------------------------------------------------------
@@ -364,7 +290,7 @@ def run_tests(home, program):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    env = {**os.environ, "HOME": home, "CFFIXED_USER_HOME": home, "MALIMBE_CACHE": os.path.join(home, "cache"),
+    env = {**os.environ, "HOME": home, "CFFIXED_USER_HOME": home,
            "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS": "1"}
     for name in ("XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_CONFIG_HOME"):
         env.pop(name, None)
@@ -420,8 +346,7 @@ def main():
     program = sys.argv[1] if len(sys.argv) > 1 else shutil.which("thunderbird") or MAC
     if not os.path.isfile(program):
         sys.exit("Thunderbird not found: give its path.")
-    # In /tmp, because the path of the helper's socket has to be short.
-    with tempfile.TemporaryDirectory(dir="/tmp", ignore_cleanup_errors=True) as home:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
         run_tests(os.path.realpath(home), os.path.abspath(program))
 
 
