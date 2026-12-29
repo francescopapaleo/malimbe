@@ -39,5 +39,5 @@ optionally `addon/` (an add-on to package and install), `install.sh` and `uninst
 1. Check that GitHub's tests pass on `main`, and read [STORE.md](STORE.md) if the release goes to the add-on store.
 2. Raise the version in `addon/manifest.json`. If the theme changed, also raise it in
    `theme/manifest.json`.
-3. Add a `## vX.Y.Z` section to `CHANGELOG.md`. It becomes the release notes.
+3. Add a `## vX.Y.Z - YYYY-MM-DD` section to `CHANGELOG.md`. It becomes the release notes.
 4. Push the tag `vX.Y.Z`. GitHub runs the checks, builds the add-on and publishes the release.
